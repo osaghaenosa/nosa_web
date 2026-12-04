@@ -51,8 +51,6 @@ export const BLUEPRINT_LAYERS: BlueprintLayer[] = [
   },
 ];
 
-export type CourseBannerVariant = "fullstack" | "editing" | "cinema";
-
 export interface CourseItem {
   id: string;
   code: string;
@@ -62,7 +60,8 @@ export interface CourseItem {
   breakdown: string;
   price: string;
   outcomes: [string, string, string];
-  bannerVariant: CourseBannerVariant;
+  imageSrc: string;
+  imageAlt: string;
   gumroadUrl: string;
   selarUrl: string;
 }
@@ -83,7 +82,9 @@ export const COURSES: CourseItem[] = [
       "Implement secure authentication, database schemas, and automated checkout webhook pipelines.",
       "Deploy resilient full-stack products with sharp editorial typography and responsive performance.",
     ],
-    bannerVariant: "fullstack",
+    imageSrc: "/images/courses/fullstack-saas.jpg",
+    imageAlt:
+      "Architectural obsidian and royal blue modular grid artwork for Full-Stack Web & SaaS Mastery",
     gumroadUrl: "https://gumroad.com",
     selarUrl: "https://selar.co",
   },
@@ -102,7 +103,9 @@ export const COURSES: CourseItem[] = [
       "Cut dialogue, b-roll, and crisp typographic callouts to tight rhythmic beats without visual clutter.",
       "Build modular sound design and color pipelines for rapid, consistent daily or weekly delivery.",
     ],
-    bannerVariant: "editing",
+    imageSrc: "/images/courses/short-form-editing.jpg",
+    imageAlt:
+      "Minimalist dark timeline and crimson playhead editorial artwork for High-Retention Short-Form Editing",
     gumroadUrl: "https://gumroad.com",
     selarUrl: "https://selar.co",
   },
@@ -121,7 +124,9 @@ export const COURSES: CourseItem[] = [
       "Direct generative image and video models with repeatable camera, lens, and motion control.",
       "Assemble AI-generated scenes with voiceovers, score, and film grain into polished final cuts.",
     ],
-    bannerVariant: "cinema",
+    imageSrc: "/images/courses/ai-storytelling.jpg",
+    imageAlt:
+      "Anamorphic architectural monoliths and optical reticle artwork for AI Storytelling & Cinematic Workflows",
     gumroadUrl: "https://gumroad.com",
     selarUrl: "https://selar.co",
   },
@@ -154,7 +159,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
     index: "03",
     platform: "Instagram",
     handle: "@nosa87014",
-    href: "https://www.instagram.com/nosaosaghae__",
+    href: "https://www.instagram.com/nosa87014",
     external: true,
   },
   {
@@ -175,7 +180,7 @@ export const CONTACT_CHANNELS: ContactChannel[] = [
     index: "06",
     platform: "Email",
     handle: "osaghae.nosa2001@gmail.com",
-    href: "mailto:nosentix.network@gmail.com",
+    href: "mailto:osaghae.nosa2001@gmail.com",
     external: false,
   },
 ];

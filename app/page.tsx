@@ -1,56 +1,126 @@
-import Link from "next/link";
-import { BuildBlueprint } from "@/components/BuildBlueprint";
+import { ConstructionYard } from "@/components/ConstructionYard";
+import { CoursesShowcase } from "@/components/CoursesShowcase";
+import { BLUEPRINT_LAYERS, CONTACT_CHANNELS } from "@/lib/data";
 
 export default function HomePage() {
   return (
-    <section className="max-w-6xl mx-auto px-6 py-20 md:py-24">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
-        {/* Left 8 columns */}
-        <div className="lg:col-span-8">
-          <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-zinc-200 bg-white">
-            <span className="relative flex h-2 w-2" aria-hidden="true">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D90429] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D90429]" />
-            </span>
-            <span className="font-mono text-xs tracking-[0.12em] uppercase text-zinc-800">
-              STATUS // BUILDING IN PUBLIC
-            </span>
-          </div>
+    <>
+      {/* 1. Hero Section (Matches Nosa Osaghae.html) */}
+      <section className="nosa-section hero" id="overview">
+        <div className="inline-flex items-center gap-2 self-start px-3 py-1.5 rounded-full border border-[#f59e0b]/45 bg-[#02070a]/75 backdrop-blur-md mb-5">
+          <span
+            className="w-2 h-2 rounded-full bg-[#f59e0b] animate-pulse shrink-0"
+            aria-hidden="true"
+          />
+          <span className="text-[10px] tracking-[0.14em] text-[#f59e0b]">
+            STATUS // SITE IN CONSTRUCTION
+          </span>
+        </div>
 
-          <h1 className="mt-7 text-5xl md:text-7xl font-bold tracking-[-0.04em] text-zinc-950 leading-[1.02]">
-            Nosa Osaghae.
-            <br />
-            Site{" "}
-            <span className="text-[#061A5C]">under construction.</span>
-          </h1>
+        <h1>
+          <span className="l">
+            <span>Site</span>
+          </span>
+          <span className="l">
+            <span>In</span>
+          </span>
+          <span className="l">
+            <span className="text-[#3de3d0]">Construction</span>
+          </span>
+        </h1>
 
-          <p className="text-lg text-zinc-600 max-w-xl mt-6 leading-relaxed">
-            The full digital flagship is currently being engineered. Stay tuned
-            for launch, or browse live courses and direct contact channels
-            below.
-          </p>
+        <p className="k">Nosa Osaghae / Video Editor / Developer / Founder</p>
+        <p>
+          The full digital flagship is currently being engineered in real time.
+          Heavy construction machinery is actively deployed across the 3D frame.
+        </p>
 
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Link
-              href="/courses"
-              className="bg-[#061A5C] text-white px-6 py-3.5 rounded-lg font-medium hover:bg-[#04113D] transition-colors inline-flex items-center justify-center"
-            >
-              Browse Courses
-            </Link>
-            <Link
-              href="/contact"
-              className="border border-zinc-300 bg-white text-zinc-950 px-6 py-3.5 rounded-lg font-medium hover:border-zinc-950 transition-colors inline-flex items-center justify-center"
-            >
-              Contact Me
-            </Link>
+        <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 self-stretch sm:self-start">
+          <a href="#courses" className="btn btn-teal text-center">
+            Explore Courses -&gt;
+          </a>
+          <a href="#contact" className="btn text-center">
+            Contact Me
+          </a>
+        </div>
+      </section>
+
+      {/* 2. Active Construction Yard & Real-Time Machinery */}
+      <section className="nosa-section blk" id="construction">
+        <h2>
+          {"// Site"}
+          <br />
+          Machinery -&gt;
+        </h2>
+        <div className="sub">
+          Jovoo scissor lift, hydraulic excavator, heavy bulldozer, and wheel
+          loader operating live on site. Tap any unit to inspect kinematics.
+        </div>
+
+        <ConstructionYard />
+
+        <div className="mt-10">
+          {BLUEPRINT_LAYERS.map((layer) => (
+            <div key={layer.id} className="row">
+              <b>
+                {layer.code} / {layer.label} [{layer.status}]
+              </b>
+              <span className="normal-case">{layer.summary}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Courses Showcase (3D Tilted Cards + Generated Artwork + Overlay) */}
+      <section className="nosa-section work" id="courses">
+        <div className="blk" style={{ padding: 0, marginBottom: "4vh" }}>
+          <h2>Courses</h2>
+          <div className="sub">
+            Live academy training tracks. Tap any card to inspect curriculum
+            outcomes and claim an instant registration ticket.
           </div>
         </div>
 
-        {/* Right 4 columns */}
-        <div className="lg:col-span-4 lg:pt-2">
-          <BuildBlueprint />
+        <CoursesShowcase />
+      </section>
+
+      {/* 4. Contact Directory */}
+      <section className="nosa-section blk end" id="contact">
+        <h2>
+          Have an idea?
+          <br />
+          Let&apos;s build
+          <br />
+          something.
+        </h2>
+        <div className="sub">
+          Direct channels for engineering, video editing, course tickets, and
+          collaborations.
         </div>
-      </div>
-    </section>
+
+        <div className="lk">
+          {CONTACT_CHANNELS.map((ch) => (
+            <a
+              key={ch.platform}
+              href={ch.href}
+              target={ch.external ? "_blank" : undefined}
+              rel={ch.external ? "noopener noreferrer" : undefined}
+            >
+              <span className="flex flex-col min-w-0">
+                <span className="text-[10px] tracking-[0.18em] text-[#3de3d0]">
+                  {ch.index} {"//"} {ch.platform}
+                </span>
+                <span className="truncate">{ch.handle}</span>
+              </span>
+              <span aria-hidden="true" className="text-[#7dff9a] shrink-0">
+                ↗
+              </span>
+            </a>
+          ))}
+        </div>
+
+        <div className="foot">© 2026 Nosa Osaghae. All rights reserved.</div>
+      </section>
+    </>
   );
 }
