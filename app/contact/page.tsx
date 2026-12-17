@@ -1,50 +1,40 @@
 import type { Metadata } from "next";
-import { CONTACT_CHANNELS } from "@/lib/data";
+import { CONTACT_EMAIL, CONTACT_LINKS } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
-  title: "Contact | Nosa Osaghae",
+  title: "Contact",
   description:
-    "Direct contact directory for Nosa Osaghae across WhatsApp, Facebook, Instagram, LinkedIn, TikTok, and Email.",
+    "Contact Nosa Osaghae by email, LinkedIn, Instagram, TikTok, WhatsApp, or Facebook.",
+  alternates: {
+    canonical: "/contact",
+  },
 };
 
 export default function ContactPage() {
   return (
-    <section
-      className="nosa-section blk end"
-      style={{ paddingTop: "110px", minHeight: "100svh" }}
-    >
+    <div className="wrap page">
       <h2>
-        Contact
-        <br />
-        Directory
+        Contact<sup>07</sup>
       </h2>
-      <div className="sub">
-        Direct channels for engineering, video editing, course tickets, and
-        collaborations.
-      </div>
-
-      <div className="lk">
-        {CONTACT_CHANNELS.map((ch) => (
-          <a
-            key={ch.platform}
-            href={ch.href}
-            target={ch.external ? "_blank" : undefined}
-            rel={ch.external ? "noopener noreferrer" : undefined}
-          >
-            <span className="flex flex-col min-w-0">
-              <span className="text-[10px] tracking-[0.18em] text-[#3de3d0]">
-                {ch.index} {"//"} {ch.platform}
-              </span>
-              <span className="truncate">{ch.handle}</span>
-            </span>
-            <span aria-hidden="true" className="text-[#7dff9a] shrink-0">
-              ↗
-            </span>
-          </a>
+      <p className="lead">
+        Have a project in mind or a role to discuss? I’d love to hear from you.
+      </p>
+      <a className="big" href={`mailto:${CONTACT_EMAIL}`}>
+        {CONTACT_EMAIL}
+      </a>
+      <ul className="rows">
+        {CONTACT_LINKS.map((item) => (
+          <li key={item.label}>
+            <a
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+            >
+              {item.label} <span>{item.arrow}</span>
+            </a>
+          </li>
         ))}
-      </div>
-
-      <div className="foot">© 2026 Nosa Osaghae. All rights reserved.</div>
-    </section>
+      </ul>
+    </div>
   );
 }

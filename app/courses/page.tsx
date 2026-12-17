@@ -1,23 +1,52 @@
 import type { Metadata } from "next";
-import { CoursesShowcase } from "@/components/CoursesShowcase";
+import { CoursesFilterClient } from "@/components/CoursesFilterClient";
+import { COURSE_OFFERS, SITE_URL } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
-  title: "Courses | Nosa Osaghae",
+  title: "Courses and Mentorship",
   description:
-    "Live academy courses by Nosa Osaghae in full-stack SaaS engineering, short-form retention editing, and AI storytelling workflows.",
+    "Practical courses, mentorship, live classes and materials built from real experience in video editing, software, content and business.",
+  alternates: {
+    canonical: "/courses",
+  },
+};
+
+const COURSES_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Courses and Mentorship by Nosa Osaghae",
+  url: `${SITE_URL}/courses`,
+  itemListElement: COURSE_OFFERS.map((offer, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Course",
+      name: offer.title,
+      description: offer.summary,
+      provider: {
+        "@type": "Person",
+        name: "Nosa Osaghae",
+        url: SITE_URL,
+      },
+    },
+  })),
 };
 
 export default function CoursesPage() {
   return (
-    <section className="nosa-section work" style={{ paddingTop: "110px" }}>
-      <div className="blk" style={{ padding: 0, marginBottom: "4vh" }}>
-        <h2>Courses</h2>
-        <div className="sub">
-          Live academy training tracks. Tap any card to inspect curriculum
-          outcomes and claim an instant registration ticket.
-        </div>
-      </div>
-      <CoursesShowcase />
-    </section>
+    <div className="wrap page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSES_JSONLD) }}
+      />
+      <h2>
+        Courses and Mentorship<sup>04</sup>
+      </h2>
+      <p className="lead">
+        Practical courses, mentorship, live classes and materials built from
+        real experience in video editing, software, content and business.
+      </p>
+      <CoursesFilterClient />
+    </div>
   );
 }
