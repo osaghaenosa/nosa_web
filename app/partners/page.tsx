@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import {
   CONTACT_EMAIL,
+  HERO_CHIPS,
   PARTNERSHIPS,
   PLACEHOLDERS,
 } from "@/lib/portfolio-data";
@@ -42,12 +43,12 @@ export default function PartnersPage() {
         Partners and collaborators
       </h3>
       <div className="logos">
-        {[1, 2, 3, 4, 5, 6].map((n) => (
-          <span className="ico" key={n}>
+        {HERO_CHIPS.map((chip, idx) => (
+          <span className="ico" key={`${chip.cls}-${idx}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={PLACEHOLDERS.logo}
-              alt={`Partner logo ${n}`}
+              src={chip.src}
+              alt={chip.alt}
               width={100}
               height={100}
             />

@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { PortraitImg } from "@/components/PortraitImg";
-import { CONTACT_EMAIL, PLACEHOLDERS, PROJECTS } from "@/lib/portfolio-data";
+import {
+  CONTACT_EMAIL,
+  HERO_CHIPS,
+  PLACEHOLDERS,
+  PROJECTS,
+} from "@/lib/portfolio-data";
 
 export function HomeExperience() {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -217,42 +222,24 @@ export function HomeExperience() {
             </div>
           </div>
           <div className="chips">
-            <Link className="chip c1" href="/works" aria-label="Zacnos Technology">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="Zacnos Technology logo" width={100} height={100} />
-              </span>
-            </Link>
-            <Link className="chip c2" href="/works" aria-label="Zacnos Inventory">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="Zacnos Inventory logo" width={100} height={100} />
-              </span>
-            </Link>
-            <Link className="chip c3" href="/works" aria-label="Sharp Aza">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="Sharp Aza logo" width={100} height={100} />
-              </span>
-            </Link>
-            <Link className="chip c4" href="/works" aria-label="Video Editing">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="Video Editing logo" width={100} height={100} />
-              </span>
-            </Link>
-            <Link className="chip c5" href="/works" aria-label="TikTok">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="TikTok logo" width={100} height={100} />
-              </span>
-            </Link>
-            <Link className="chip c6" href="/works" aria-label="YouTube Channel">
-              <span>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={PLACEHOLDERS.logo} alt="YouTube Channel logo" width={100} height={100} />
-              </span>
-            </Link>
+            {HERO_CHIPS.map((chip) => (
+              <Link
+                key={chip.cls}
+                className={`chip ${chip.cls}`}
+                href="/works"
+                aria-label={chip.label}
+              >
+                <span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={chip.src}
+                    alt={chip.alt}
+                    width={100}
+                    height={100}
+                  />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
 
@@ -508,7 +495,7 @@ export function HomeExperience() {
                   <span className="ico">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={PLACEHOLDERS.logo}
+                      src={proj.icon}
                       alt={proj.iconAlt}
                       width={100}
                       height={100}

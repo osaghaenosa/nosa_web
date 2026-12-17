@@ -475,6 +475,7 @@ html:not(.loading) .view.show {
   width: 62%;
   height: 62%;
   object-fit: contain;
+  border-radius: 22%;
 }
 
 @keyframes bob {
@@ -857,6 +858,19 @@ html:not(.loading) .view.show {
   width: 62%;
   height: 62%;
   object-fit: contain;
+  border-radius: 22%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chip span,
+  :root:not([data-theme="light"]) .ico {
+    background: #f3f3f0;
+  }
+}
+
+:root[data-theme="dark"] .chip span,
+:root[data-theme="dark"] .ico {
+  background: #f3f3f0;
 }
 
 .pcard h3 {
@@ -1017,6 +1031,19 @@ html:not(.loading) .view.show {
   width: 62%;
   height: 62%;
   object-fit: contain;
+  border-radius: 22%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chip span,
+  :root:not([data-theme="light"]) .ico {
+    background: #f3f3f0;
+  }
+}
+
+:root[data-theme="dark"] .chip span,
+:root[data-theme="dark"] .ico {
+  background: #f3f3f0;
 }
 
 /* Inner pages */

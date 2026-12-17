@@ -30,7 +30,7 @@ export default function WorksPage() {
               <span className="ico">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={PLACEHOLDERS.logo}
+                  src={proj.icon}
                   alt={proj.iconAlt}
                   width={100}
                   height={100}

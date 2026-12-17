@@ -3,7 +3,46 @@ export const SITE_URL =
 
 export const CONTACT_EMAIL = "osaghae.nosa2001@gmail.com";
 
-export const PORTRAIT_URL = "https://thetechweapon.netlify.app/me1.png";
+export const PORTRAIT_URL = "/images/profile/image.jpeg";
+
+export const HERO_CHIPS = [
+  {
+    cls: "c1",
+    src: "/images/projects/zacnosinventory.png",
+    alt: "Zacnos Inventory",
+    label: "Zacnos Inventory",
+  },
+  {
+    cls: "c2",
+    src: "/images/projects/sharpaza.png",
+    alt: "Sharp Aza",
+    label: "Sharp Aza",
+  },
+  {
+    cls: "c3",
+    src: "/images/projects/kada.png",
+    alt: "Kada",
+    label: "Kada",
+  },
+  {
+    cls: "c4",
+    src: "/images/projects/lightshop.png",
+    alt: "Lightshop",
+    label: "Lightshop",
+  },
+  {
+    cls: "c5",
+    src: "/images/projects/zacnosinventory.png",
+    alt: "Zacnos Inventory",
+    label: "Zacnos Inventory",
+  },
+  {
+    cls: "c6",
+    src: "/images/projects/sharpaza.png",
+    alt: "Sharp Aza",
+    label: "Sharp Aza",
+  },
+] as const;
 
 export const PLACEHOLDERS = {
   img: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect width='800' height='600' fill='%23dcdcd8'/%3E%3Cpath d='M270 400l95-120 65 80 50-50 90 90z' fill='%23c0c0bb'/%3E%3Ccircle cx='340' cy='250' r='28' fill='%23c0c0bb'/%3E%3C/svg%3E",
@@ -28,6 +67,7 @@ export interface ProjectItem {
   title: string;
   role: string;
   description: string;
+  icon: string;
   iconAlt: string;
   imageAlt: string;
 }
@@ -38,6 +78,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Company · Co-founder",
     description:
       "A technology company Nosa co-founded, with ambitions to build a serious technology business.",
+    icon: "/images/projects/kada.png",
     iconAlt: "Zacnos Technology icon",
     imageAlt: "Zacnos Technology preview",
   },
@@ -46,6 +87,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Software product",
     description:
       "Software that helps businesses manage their inventory, branches, products, and operations.",
+    icon: "/images/projects/zacnosinventory.png",
     iconAlt: "Zacnos Inventory icon",
     imageAlt: "Zacnos Inventory preview",
   },
@@ -54,6 +96,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Fintech concept",
     description:
       "A financial technology concept built around bill payments, gift cards, cryptocurrency conversions, and referrals.",
+    icon: "/images/projects/sharpaza.png",
     iconAlt: "Sharp Aza icon",
     imageAlt: "Sharp Aza preview",
   },
@@ -62,6 +105,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Creative work",
     description:
       "Started on a phone in early 2026. Editing, sound design, and pacing that earned about $1,000 and paid off the debt.",
+    icon: "/images/projects/lightshop.png",
     iconAlt: "Video editing icon",
     imageAlt: "Video editing preview",
   },
@@ -70,6 +114,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Content",
     description:
       "An account that reached 500 followers, with thousands of likes and videos in the tens of thousands of views.",
+    icon: "/images/projects/kada.png",
     iconAlt: "TikTok icon",
     imageAlt: "TikTok preview",
   },
@@ -78,6 +123,7 @@ export const PROJECTS: ProjectItem[] = [
     role: "Content · Finance and economics",
     description:
       "A channel that crossed 1,000 subscribers, with one video passing 120,000 views.",
+    icon: "/images/projects/lightshop.png",
     iconAlt: "YouTube channel icon",
     imageAlt: "YouTube channel preview",
   },
