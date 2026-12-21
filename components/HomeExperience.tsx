@@ -283,10 +283,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 1 illustration"
+                src="/images/story/ch01-gate.jpg"
+                alt="Nosa Osaghae standing outside gated campus grounds in a blazer"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 22%" }}
               />
             </figure>
             <div>
@@ -334,10 +335,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 2 illustration"
+                src="/images/story/ch02-studio-phone.jpg"
+                alt="Nosa Osaghae smiling in a studio holding his phone"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 18%" }}
               />
             </figure>
             <div>
@@ -413,10 +415,11 @@ export function HomeExperience() {
         <div className="bleed px">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={PLACEHOLDERS.scene}
-            alt="Editorial scene divider"
+            src="/images/story/bleed01-frame.jpg"
+            alt="Nosa Osaghae framing a shot with his hands"
             width={1600}
             height={700}
+            style={{ objectPosition: "center 38%" }}
           />
           <blockquote>It was about making people feel something.</blockquote>
         </div>
@@ -430,10 +433,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 3 illustration"
+                src="/images/story/ch03-team-office.jpg"
+                alt="Nosa Osaghae standing with collaborators in an office"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 22%" }}
               />
             </figure>
             <div>
@@ -538,10 +542,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 4 illustration"
+                src="/images/story/ch04-client-meeting.jpg"
+                alt="Nosa Osaghae in a business meeting across a desk"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 24%" }}
               />
             </figure>
             <div>
@@ -615,10 +620,11 @@ export function HomeExperience() {
         <div className="bleed px">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={PLACEHOLDERS.scene}
-            alt="Editorial scene divider"
+            src="/images/story/bleed02-sky-resolve.jpg"
+            alt="Nosa Osaghae outdoors beneath open clouds"
             width={1600}
             height={700}
+            style={{ objectPosition: "center 14%" }}
           />
           <blockquote>
             Being good at something and knowing how to sell it are two very
@@ -635,10 +641,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 5 illustration"
+                src="/images/story/ch05-creator-mic.jpg"
+                alt="Nosa Osaghae filming content outdoors with a wireless microphone"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 22%" }}
               />
             </figure>
             <div>
@@ -700,10 +707,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 6 illustration"
+                src="/images/story/ch06-sunlight.jpg"
+                alt="Nosa Osaghae outdoors in bright sunlight"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 22%" }}
               />
             </figure>
             <div>
@@ -760,10 +768,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 7 illustration"
+                src="/images/story/ch07-environment.jpg"
+                alt="Nosa Osaghae standing on a sandy street beside a wooden bench and zinc shed"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 20%" }}
               />
             </figure>
             <div>
@@ -817,10 +826,11 @@ export function HomeExperience() {
         <div className="bleed px">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={PLACEHOLDERS.scene}
-            alt="Editorial scene divider"
+            src="/images/story/bleed03-looking-up.jpg"
+            alt="Nosa Osaghae looking upward against blue sky and white clouds"
             width={1600}
             height={700}
+            style={{ objectPosition: "center 12%" }}
           />
           <blockquote>He is constantly looking for another way.</blockquote>
         </div>
@@ -834,10 +844,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Chapter 8 illustration"
+                src="/images/story/ch08-creative-studio.jpg"
+                alt="Nosa Osaghae inside a creative studio"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center 22%" }}
               />
             </figure>
             <div>
@@ -1000,10 +1011,11 @@ export function HomeExperience() {
             <figure className="px">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.scene}
-                alt="Epilogue illustration"
+                src="/images/story/epilogue-vision.jpg"
+                alt="Nosa Osaghae editorial portrait in a tailored brown suit and amber glasses"
                 width={800}
                 height={1000}
+                style={{ objectPosition: "center top" }}
               />
             </figure>
             <div>

@@ -50,6 +50,11 @@ export function CoursesFilterClient() {
                   alt={offer.title}
                   width={800}
                   height={500}
+                  style={
+                    offer.imagePosition
+                      ? { objectPosition: offer.imagePosition }
+                      : undefined
+                  }
                 />
               </div>
               <div className="ob">

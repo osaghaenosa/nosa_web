@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PLACEHOLDERS, PROJECTS } from "@/lib/portfolio-data";
+import { PROJECTS } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
   title: "Works",
@@ -22,10 +22,11 @@ export default function WorksPage() {
             <div className="ph">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={PLACEHOLDERS.img}
+                src={proj.image}
                 alt={proj.imageAlt}
                 width={800}
                 height={600}
+                style={{ objectPosition: proj.imagePosition || "center 22%" }}
               />
               <span className="ico">
                 {/* eslint-disable-next-line @next/next/no-img-element */}

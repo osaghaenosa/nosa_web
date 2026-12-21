@@ -690,7 +690,11 @@ html:not(.loading) .view.show {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.05) 65%);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.74),
+    rgba(0, 0, 0, 0.16) 68%
+  );
   z-index: 1;
 }
 
@@ -1394,6 +1398,10 @@ footer {
 .offer .ph {
   aspect-ratio: 16 / 10;
   border-radius: 0;
+}
+
+.offer .ph img {
+  object-position: center 24%;
 }
 
 .ob {

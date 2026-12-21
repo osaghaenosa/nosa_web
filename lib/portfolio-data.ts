@@ -67,6 +67,8 @@ export interface ProjectItem {
   title: string;
   role: string;
   description: string;
+  image: string;
+  imagePosition?: string;
   icon: string;
   iconAlt: string;
   imageAlt: string;
@@ -78,54 +80,66 @@ export const PROJECTS: ProjectItem[] = [
     role: "Company · Co-founder",
     description:
       "A technology company Nosa co-founded, with ambitions to build a serious technology business.",
+    image: "/images/story/ch03-team-office.jpg",
+    imagePosition: "center 22%",
     icon: "/images/projects/kada.png",
     iconAlt: "Zacnos Technology icon",
-    imageAlt: "Zacnos Technology preview",
+    imageAlt: "Nosa Osaghae with the team at Zacnos Technology",
   },
   {
     title: "Zacnos Inventory",
     role: "Software product",
     description:
       "Software that helps businesses manage their inventory, branches, products, and operations.",
+    image: "/images/story/ch04-client-meeting.jpg",
+    imagePosition: "center 24%",
     icon: "/images/projects/zacnosinventory.png",
     iconAlt: "Zacnos Inventory icon",
-    imageAlt: "Zacnos Inventory preview",
+    imageAlt: "Business meeting discussing Zacnos Inventory operations",
   },
   {
     title: "Sharp Aza",
     role: "Fintech concept",
     description:
       "A financial technology concept built around bill payments, gift cards, cryptocurrency conversions, and referrals.",
+    image: "/images/story/native-kaftan.jpg",
+    imagePosition: "center 22%",
     icon: "/images/projects/sharpaza.png",
     iconAlt: "Sharp Aza icon",
-    imageAlt: "Sharp Aza preview",
+    imageAlt: "Nosa Osaghae building Sharp Aza fintech concept",
   },
   {
     title: "Video Editing",
     role: "Creative work",
     description:
       "Started on a phone in early 2026. Editing, sound design, and pacing that earned about $1,000 and paid off the debt.",
+    image: "/images/story/bleed01-frame.jpg",
+    imagePosition: "center 32%",
     icon: "/images/projects/lightshop.png",
     iconAlt: "Video editing icon",
-    imageAlt: "Video editing preview",
+    imageAlt: "Nosa Osaghae framing a visual story with his hands",
   },
   {
     title: "TikTok",
     role: "Content",
     description:
       "An account that reached 500 followers, with thousands of likes and videos in the tens of thousands of views.",
+    image: "/images/story/ch05-creator-mic.jpg",
+    imagePosition: "center 20%",
     icon: "/images/projects/kada.png",
     iconAlt: "TikTok icon",
-    imageAlt: "TikTok preview",
+    imageAlt: "Nosa Osaghae filming content outdoors with a clip-on microphone",
   },
   {
     title: "YouTube Channel",
     role: "Content · Finance and economics",
     description:
       "A channel that crossed 1,000 subscribers, with one video passing 120,000 views.",
+    image: "/images/story/late-grind.jpg",
+    imagePosition: "center 68%",
     icon: "/images/projects/lightshop.png",
     iconAlt: "YouTube channel icon",
-    imageAlt: "YouTube channel preview",
+    imageAlt: "Nosa Osaghae behind the scenes creating YouTube content",
   },
 ];
 
@@ -139,6 +153,7 @@ export interface CourseOffer {
   bullets: [string, string, string];
   format: string;
   image: string;
+  imagePosition?: string;
 }
 
 export const COURSE_OFFERS: CourseOffer[] = [
@@ -168,7 +183,7 @@ export const COURSE_OFFERS: CourseOffer[] = [
       "Pricing and negotiation",
     ],
     format: "Video lessons",
-    image: PLACEHOLDERS.img,
+    image: "/images/story/ch04-client-meeting.jpg",
   },
   {
     category: "courses",
@@ -209,7 +224,7 @@ export const COURSE_OFFERS: CourseOffer[] = [
       "Honest feedback on your work",
     ],
     format: "Private calls",
-    image: PLACEHOLDERS.img,
+    image: "/images/story/ch03-team-office.jpg",
   },
   {
     category: "mentorship",
@@ -223,7 +238,7 @@ export const COURSE_OFFERS: CourseOffer[] = [
       "Shared goals and accountability",
     ],
     format: "Group calls",
-    image: PLACEHOLDERS.img,
+    image: "/images/story/brotherhood.jpg",
   },
   {
     category: "classes",
@@ -264,7 +279,7 @@ export const COURSE_OFFERS: CourseOffer[] = [
       "Pre-export checklist",
     ],
     format: "Digital download",
-    image: PLACEHOLDERS.img,
+    image: "/images/story/bleed01-frame.jpg",
   },
   {
     category: "materials",
@@ -278,7 +293,8 @@ export const COURSE_OFFERS: CourseOffer[] = [
       "Pitch checklist",
     ],
     format: "Digital download",
-    image: PLACEHOLDERS.img,
+    image: "/images/story/late-grind.jpg",
+    imagePosition: "center 68%",
   },
 ];
 

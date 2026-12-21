@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { PortraitImg } from "@/components/PortraitImg";
-import { PLACEHOLDERS } from "@/lib/portfolio-data";
 
 export const metadata: Metadata = {
   title: "About",
@@ -19,11 +17,13 @@ export default function AboutPage() {
       </h2>
       <div className="about-grid">
         <div className="ph">
-          <PortraitImg
-            alt="Nosa Osaghae portrait"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/story/epilogue-vision.jpg"
+            alt="Nosa Osaghae editorial portrait"
             width={800}
             height={1000}
-            fallback={PLACEHOLDERS.img}
+            style={{ objectPosition: "center 18%" }}
           />
         </div>
         <div>
