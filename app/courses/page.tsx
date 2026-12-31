@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { CoursesFilterClient } from "@/components/CoursesFilterClient";
+import { PageSlot } from "@/components/PageSlot";
 import { COURSE_OFFERS, SITE_URL } from "@/lib/portfolio-data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Courses and Mentorship",
@@ -34,19 +37,21 @@ const COURSES_JSONLD = {
 
 export default function CoursesPage() {
   return (
-    <div className="wrap page">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSES_JSONLD) }}
-      />
-      <h2>
-        Courses and Mentorship<sup>04</sup>
-      </h2>
-      <p className="lead">
-        Practical courses, mentorship, live classes and materials built from
-        real experience in video editing, software, content and business.
-      </p>
-      <CoursesFilterClient />
-    </div>
+    <PageSlot slug="/courses">
+      <div className="wrap page">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSES_JSONLD) }}
+        />
+        <h2>
+          Courses and Mentorship<sup>04</sup>
+        </h2>
+        <p className="lead">
+          Practical courses, mentorship, live classes and materials built from
+          real experience in video editing, software, content and business.
+        </p>
+        <CoursesFilterClient />
+      </div>
+    </PageSlot>
   );
 }

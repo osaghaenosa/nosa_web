@@ -61,6 +61,7 @@ export const NAV_ITEMS = [
   { num: "5", label: "Services", href: "/services" },
   { num: "6", label: "Partners", href: "/partners" },
   { num: "7", label: "Contact", href: "/contact" },
+  { num: "8", label: "Editing", href: "/video-editing" },
 ] as const;
 
 export interface ProjectItem {
@@ -72,6 +73,7 @@ export interface ProjectItem {
   icon: string;
   iconAlt: string;
   imageAlt: string;
+  href?: string;
 }
 
 export const PROJECTS: ProjectItem[] = [
@@ -110,7 +112,7 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     title: "Video Editing",
-    role: "Creative work",
+    role: "Creative work · Full portfolio",
     description:
       "Started on a phone in early 2026. Editing, sound design, and pacing that earned about $1,000 and paid off the debt.",
     image: "/images/story/bleed01-frame.jpg",
@@ -118,6 +120,7 @@ export const PROJECTS: ProjectItem[] = [
     icon: "/images/projects/lightshop.png",
     iconAlt: "Video editing icon",
     imageAlt: "Nosa Osaghae framing a visual story with his hands",
+    href: "/video-editing",
   },
   {
     title: "TikTok",

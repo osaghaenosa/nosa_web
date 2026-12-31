@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { HomeExperience } from "@/components/HomeExperience";
+import { PageSlot } from "@/components/PageSlot";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Nosa Osaghae — Video Editor, Developer and Builder",
@@ -11,5 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeExperience />;
+  return (
+    <PageSlot slug="/">
+      <HomeExperience />
+    </PageSlot>
+  );
 }

@@ -508,6 +508,21 @@ export function HomeExperience() {
                   <h3>{proj.title}</h3>
                   <small>{proj.role}</small>
                   <p>{proj.description}</p>
+                  {proj.href ? (
+                    <Link
+                      href={proj.href}
+                      style={{
+                        display: "inline-block",
+                        marginTop: "12px",
+                        fontSize: "13px",
+                        fontWeight: 600,
+                        textDecoration: "underline",
+                        textUnderlineOffset: "4px",
+                      }}
+                    >
+                      View portfolio →
+                    </Link>
+                  ) : null}
                 </article>
               ))}
             </div>

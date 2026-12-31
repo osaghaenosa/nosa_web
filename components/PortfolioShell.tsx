@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { VisitorTracker } from "@/components/VisitorTracker";
 import { CONTACT_EMAIL, CONTACT_LINKS, NAV_ITEMS } from "@/lib/portfolio-data";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -130,6 +131,8 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
       "#services": "/services",
       "#partners": "/partners",
       "#contact": "/contact",
+      "#video-editing": "/video-editing",
+      "#portfolio": "/video-editing",
     };
 
     const handleHash = () => {
@@ -156,16 +159,19 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div
-        className={`loader ${loaderOut ? "out" : ""}`}
-        id="loader"
-        aria-hidden="true"
-      >
-        <div className="ld-mark">n.o</div>
-        <div className="ld-count" id="ld">
-          {loadText}
+      <VisitorTracker />
+      {!pathname.startsWith("/admin") ? (
+        <div
+          className={`loader ${loaderOut ? "out" : ""}`}
+          id="loader"
+          aria-hidden="true"
+        >
+          <div className="ld-mark">n.o</div>
+          <div className="ld-count" id="ld">
+            {loadText}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <header>
         <div className="wrap bar">
@@ -262,6 +268,12 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
             ))}
             <li>
               <a href={`mailto:${CONTACT_EMAIL}`}>Email</a>
+            </li>
+            <li>
+              <Link href="/video-editing">Video Portfolio</Link>
+            </li>
+            <li>
+              <Link href="/admin">Admin</Link>
             </li>
           </ul>
         </div>
