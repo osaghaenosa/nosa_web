@@ -60,6 +60,7 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
   const [loadText, setLoadText] = useState("loading 0%");
   const [loaderOut, setLoaderOut] = useState(false);
   const [clockText, setClockText] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
   const year = new Date().getFullYear();
 
   const theme = useSyncExternalStore(
@@ -157,6 +158,25 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Lock body scroll & handle Escape/resize when mobile drawer is open
+  useEffect(() => {
+    if (!menuOpen) return;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    const onResize = () => {
+      if (window.innerWidth > 1100) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
+
   return (
     <>
       <VisitorTracker />
@@ -240,14 +260,72 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
               )}
               <span>{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
-            <Link className="btn" href="/contact">
+            <Link className="btn" href="/contact" onClick={() => setMenuOpen(false)}>
               <span className="roll">
                 <span data-t="Contact Me">Contact Me</span>
               </span>
             </Link>
+            <button
+              type="button"
+              className={`burger ${menuOpen ? "open" : ""}`}
+              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span />
+              <span />
+            </button>
           </div>
         </div>
       </header>
+
+      {menuOpen ? (
+        <div
+          id="mobile-nav-drawer"
+          className="mobile-drawer"
+          role="navigation"
+          aria-label="Mobile navigation"
+        >
+          <div className="wrap mobile-drawer-inner">
+            <ul className="mobile-nav-list">
+              {NAV_ITEMS.map((item) => {
+                const active = pathname === item.href;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={active ? "on" : undefined}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <span className="m-left">
+                        <i>0{item.num}</i>
+                        <span>{item.label}</span>
+                      </span>
+                      <span className="m-arrow" aria-hidden="true">
+                        {active ? "●" : "→"}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mobile-drawer-foot">
+              <span className="open">
+                <span className="dot" aria-hidden="true" />
+                Open to new roles
+              </span>
+              {clockText ? (
+                <span className="clock" style={{ display: "inline" }}>
+                  {clockText}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <main>
         <section key={pathname} className="view show">
