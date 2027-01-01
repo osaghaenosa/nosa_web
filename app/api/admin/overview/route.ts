@@ -5,7 +5,7 @@ import {
   getDefaultFromAddress,
   isResendConfigured,
 } from "@/lib/resend";
-import { mutateDb, readDb } from "@/lib/storage";
+import { clearAllVisitors, getStorageInfo, readDb } from "@/lib/storage";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
@@ -21,6 +21,8 @@ export async function GET() {
     resendConfigured: isResendConfigured(),
     founderEmail: FOUNDER_EMAIL,
     defaultFrom: getDefaultFromAddress(),
+    storage: getStorageInfo(),
+    serverTime: new Date().toISOString(),
   });
 }
 
@@ -33,9 +35,7 @@ export async function DELETE(request: Request) {
   const target = searchParams.get("target");
 
   if (target === "visitors") {
-    await mutateDb((db) => {
-      db.visitors = [];
-    });
+    await clearAllVisitors();
     return NextResponse.json({ ok: true });
   }
 

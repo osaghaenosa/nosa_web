@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { Pool } from "pg";
 
 export type DeviceType = "Mobile" | "Tablet" | "Desktop" | "Bot";
 
@@ -111,6 +112,12 @@ export interface SiteDatabase {
   pages: Record<string, CustomPageRecord>;
 }
 
+export interface StorageStatusInfo {
+  backend: "postgres" | "upstash" | "local_file" | "ephemeral_tmp";
+  persistent: boolean;
+  label: string;
+}
+
 const DEFAULT_DB: SiteDatabase = {
   visitors: [],
   messages: [],
@@ -118,6 +125,203 @@ const DEFAULT_DB: SiteDatabase = {
   pages: {},
 };
 
+function getPostgresUrl(): string | null {
+  const url =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.NETLIFY_DATABASE_URL ||
+    "";
+  return url.trim() || null;
+}
+
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    ""
+  ).trim();
+  const token = (
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    ""
+  ).trim();
+  if (url && token) return { url, token };
+  return null;
+}
+
+export function getStorageInfo(): StorageStatusInfo {
+  if (getPostgresUrl()) {
+    return {
+      backend: "postgres",
+      persistent: true,
+      label: "PostgreSQL Database Connected",
+    };
+  }
+  if (getUpstashConfig()) {
+    return {
+      backend: "upstash",
+      persistent: true,
+      label: "Upstash Redis Connected",
+    };
+  }
+  if (process.env.VERCEL || process.env.NETLIFY) {
+    return {
+      backend: "ephemeral_tmp",
+      persistent: false,
+      label: "Ephemeral /tmp Storage (Set DATABASE_URL or UPSTASH_REDIS_REST_URL)",
+    };
+  }
+  return {
+    backend: "local_file",
+    persistent: true,
+    label: "Local Disk Database (data/site-db.json)",
+  };
+}
+
+// ============================================================
+// 1. POSTGRESQL BACKEND
+// ============================================================
+const globalForPg = globalThis as unknown as {
+  __nosaPgPool?: Pool;
+  __nosaPgInit?: Promise<void>;
+};
+
+function getPgPool(): Pool {
+  if (!globalForPg.__nosaPgPool) {
+    const conn = getPostgresUrl()!;
+    const isLocal =
+      conn.includes("localhost") ||
+      conn.includes("127.0.0.1") ||
+      conn.includes("sslmode=disable");
+    globalForPg.__nosaPgPool = new Pool({
+      connectionString: conn,
+      max: 5,
+      ssl: isLocal ? undefined : { rejectUnauthorized: false },
+    });
+  }
+  return globalForPg.__nosaPgPool;
+}
+
+async function ensurePgTables(): Promise<Pool> {
+  const pool = getPgPool();
+  if (!globalForPg.__nosaPgInit) {
+    globalForPg.__nosaPgInit = (async () => {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS nosa_visitors (
+          id TEXT PRIMARY KEY,
+          ip TEXT NOT NULL,
+          country TEXT NOT NULL,
+          city TEXT,
+          region TEXT,
+          device TEXT NOT NULL,
+          device_type TEXT NOT NULL,
+          browser TEXT NOT NULL,
+          os TEXT NOT NULL,
+          user_agent TEXT NOT NULL,
+          referrer TEXT,
+          started_at TIMESTAMPTZ NOT NULL,
+          last_seen_at TIMESTAMPTZ NOT NULL,
+          pages JSONB NOT NULL DEFAULT '[]'::jsonb
+        );
+      `);
+      await pool.query(`
+        CREATE INDEX IF NOT EXISTS idx_nosa_visitors_last_seen
+        ON nosa_visitors (last_seen_at DESC);
+      `);
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS nosa_site_kv (
+          key TEXT PRIMARY KEY,
+          data JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+    })().catch((err) => {
+      globalForPg.__nosaPgInit = undefined;
+      throw err;
+    });
+  }
+  await globalForPg.__nosaPgInit;
+  return pool;
+}
+
+async function pgReadKv<T>(key: string, fallback: T): Promise<T> {
+  const pool = await ensurePgTables();
+  const res = await pool.query<{ data: T }>(
+    `SELECT data FROM nosa_site_kv WHERE key = $1 LIMIT 1`,
+    [key]
+  );
+  if (res.rows.length === 0) return fallback;
+  return res.rows[0].data;
+}
+
+async function pgWriteKv<T>(key: string, data: T): Promise<void> {
+  const pool = await ensurePgTables();
+  await pool.query(
+    `INSERT INTO nosa_site_kv (key, data, updated_at)
+     VALUES ($1, $2::jsonb, NOW())
+     ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`,
+    [key, JSON.stringify(data)]
+  );
+}
+
+function mapPgVisitorRow(row: Record<string, unknown>): VisitorSession {
+  return {
+    id: String(row.id),
+    ip: String(row.ip || "127.0.0.1"),
+    country: String(row.country || "Unknown"),
+    city: row.city ? String(row.city) : undefined,
+    region: row.region ? String(row.region) : undefined,
+    device: String(row.device || "Unknown"),
+    deviceType: (row.device_type as DeviceType) || "Desktop",
+    browser: String(row.browser || "Unknown"),
+    os: String(row.os || "Unknown"),
+    userAgent: String(row.user_agent || ""),
+    referrer: row.referrer ? String(row.referrer) : undefined,
+    startedAt: new Date(String(row.started_at)).toISOString(),
+    lastSeenAt: new Date(String(row.last_seen_at)).toISOString(),
+    pages: Array.isArray(row.pages) ? (row.pages as PageVisitEntry[]) : [],
+  };
+}
+
+// ============================================================
+// 2. UPSTASH REDIS / VERCEL KV BACKEND
+// ============================================================
+const UPSTASH_KEY = "nosa_site_db_v1";
+
+async function upstashRead(): Promise<SiteDatabase> {
+  const cfg = getUpstashConfig()!;
+  const res = await fetch(`${cfg.url}/get/${encodeURIComponent(UPSTASH_KEY)}`, {
+    headers: { Authorization: `Bearer ${cfg.token}` },
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    return structuredClone(DEFAULT_DB);
+  }
+  const json = (await res.json()) as { result?: string | null };
+  if (!json.result) return structuredClone(DEFAULT_DB);
+  try {
+    const parsed = JSON.parse(json.result) as Partial<SiteDatabase>;
+    return normalizeDbShape(parsed);
+  } catch {
+    return structuredClone(DEFAULT_DB);
+  }
+}
+
+async function upstashWrite(db: SiteDatabase): Promise<void> {
+  const cfg = getUpstashConfig()!;
+  await fetch(`${cfg.url}/set/${encodeURIComponent(UPSTASH_KEY)}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(JSON.stringify(db)),
+  });
+}
+
+// ============================================================
+// 3. LOCAL FILE FALLBACK
+// ============================================================
 function getDbPath() {
   if (process.env.SITE_DB_PATH) {
     return process.env.SITE_DB_PATH;
@@ -128,39 +332,284 @@ function getDbPath() {
   return path.join(process.cwd(), "data", "site-db.json");
 }
 
-let writeChain: Promise<unknown> = Promise.resolve();
+function normalizeDbShape(parsed: Partial<SiteDatabase>): SiteDatabase {
+  return {
+    visitors: Array.isArray(parsed.visitors) ? parsed.visitors : [],
+    messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+    emails: Array.isArray(parsed.emails) ? parsed.emails : [],
+    pages:
+      parsed.pages && typeof parsed.pages === "object" ? parsed.pages : {},
+  };
+}
 
-export async function readDb(): Promise<SiteDatabase> {
+async function fileRead(): Promise<SiteDatabase> {
   const dbPath = getDbPath();
   try {
     const raw = await readFile(/*turbopackIgnore: true*/ dbPath, "utf8");
-    const parsed = JSON.parse(raw) as Partial<SiteDatabase>;
-    return {
-      visitors: Array.isArray(parsed.visitors) ? parsed.visitors : [],
-      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
-      emails: Array.isArray(parsed.emails) ? parsed.emails : [],
-      pages:
-        parsed.pages && typeof parsed.pages === "object" ? parsed.pages : {},
-    };
+    return normalizeDbShape(JSON.parse(raw) as Partial<SiteDatabase>);
   } catch {
     return structuredClone(DEFAULT_DB);
   }
+}
+
+async function fileWrite(db: SiteDatabase): Promise<void> {
+  const dbPath = getDbPath();
+  await mkdir(/*turbopackIgnore: true*/ path.dirname(dbPath), {
+    recursive: true,
+  });
+  await writeFile(
+    /*turbopackIgnore: true*/ dbPath,
+    JSON.stringify(db, null, 2),
+    "utf8"
+  );
+}
+
+// ============================================================
+// UNIFIED PUBLIC DATABASE API
+// ============================================================
+let writeChain: Promise<unknown> = Promise.resolve();
+
+export async function readDb(): Promise<SiteDatabase> {
+  if (getPostgresUrl()) {
+    const pool = await ensurePgTables();
+    const [visRes, messages, emails, pages] = await Promise.all([
+      pool.query(
+        `SELECT * FROM nosa_visitors ORDER BY last_seen_at DESC LIMIT 1000`
+      ),
+      pgReadKv<ContactMessage[]>("messages", []),
+      pgReadKv<SentEmailRecord[]>("emails", []),
+      pgReadKv<Record<string, CustomPageRecord>>("pages", {}),
+    ]);
+    return {
+      visitors: visRes.rows.map(mapPgVisitorRow),
+      messages: Array.isArray(messages) ? messages : [],
+      emails: Array.isArray(emails) ? emails : [],
+      pages: pages && typeof pages === "object" ? pages : {},
+    };
+  }
+
+  if (getUpstashConfig()) {
+    return upstashRead();
+  }
+
+  return fileRead();
 }
 
 export async function mutateDb<T>(
   mutator: (db: SiteDatabase) => Promise<T> | T
 ): Promise<T> {
   const run = writeChain.then(async () => {
-    const db = await readDb();
+    if (getPostgresUrl()) {
+      const db = await readDb();
+      const result = await mutator(db);
+      await Promise.all([
+        pgWriteKv("messages", db.messages),
+        pgWriteKv("emails", db.emails),
+        pgWriteKv("pages", db.pages),
+      ]);
+      return result;
+    }
+
+    if (getUpstashConfig()) {
+      const db = await upstashRead();
+      const result = await mutator(db);
+      await upstashWrite(db);
+      return result;
+    }
+
+    const db = await fileRead();
     const result = await mutator(db);
-    const dbPath = getDbPath();
-    await mkdir(/*turbopackIgnore: true*/ path.dirname(dbPath), { recursive: true });
-    await writeFile(/*turbopackIgnore: true*/ dbPath, JSON.stringify(db, null, 2), "utf8");
+    await fileWrite(db);
     return result;
   });
 
   writeChain = run.catch(() => undefined);
   return run;
+}
+
+export interface VisitorPingInput {
+  sessionId: string;
+  ip: string;
+  country: string;
+  city?: string;
+  region?: string;
+  device: string;
+  deviceType: DeviceType;
+  browser: string;
+  os: string;
+  userAgent: string;
+  referrer?: string;
+  path: string;
+  title?: string;
+  deltaSeconds: number;
+  isEnter?: boolean;
+}
+
+export async function recordVisitorPing(input: VisitorPingInput): Promise<void> {
+  const now = new Date().toISOString();
+
+  if (getPostgresUrl()) {
+    const pool = await ensurePgTables();
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const existing = await client.query<{
+        ip: string;
+        country: string;
+        pages: PageVisitEntry[];
+      }>(
+        `SELECT ip, country, pages FROM nosa_visitors WHERE id = $1 FOR UPDATE`,
+        [input.sessionId]
+      );
+
+      if (existing.rows.length === 0) {
+        const initialPages: PageVisitEntry[] = [
+          {
+            path: input.path,
+            title: input.title,
+            enteredAt: now,
+            lastActiveAt: now,
+            durationSeconds: input.deltaSeconds,
+          },
+        ];
+        await client.query(
+          `INSERT INTO nosa_visitors (
+            id, ip, country, city, region, device, device_type, browser, os,
+            user_agent, referrer, started_at, last_seen_at, pages
+          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb)`,
+          [
+            input.sessionId,
+            input.ip,
+            input.country,
+            input.city || null,
+            input.region || null,
+            input.device,
+            input.deviceType,
+            input.browser,
+            input.os,
+            input.userAgent,
+            input.referrer || null,
+            now,
+            now,
+            JSON.stringify(initialPages),
+          ]
+        );
+      } else {
+        const row = existing.rows[0];
+        const pages: PageVisitEntry[] = Array.isArray(row.pages)
+          ? [...row.pages]
+          : [];
+        const lastPage = pages[pages.length - 1];
+
+        if (!lastPage || lastPage.path !== input.path) {
+          pages.push({
+            path: input.path,
+            title: input.title,
+            enteredAt: now,
+            lastActiveAt: now,
+            durationSeconds: input.deltaSeconds,
+          });
+        } else {
+          lastPage.lastActiveAt = now;
+          lastPage.durationSeconds += input.deltaSeconds;
+          if (input.title && !lastPage.title) {
+            lastPage.title = input.title;
+          }
+        }
+
+        const nextIp =
+          row.ip === "127.0.0.1" && input.ip !== "127.0.0.1"
+            ? input.ip
+            : row.ip;
+        const nextCountry =
+          (row.country === "Unknown" || row.country === "Localhost (DEV)") &&
+          input.country !== "Unknown"
+            ? input.country
+            : row.country;
+
+        await client.query(
+          `UPDATE nosa_visitors
+           SET ip = $2, country = $3, last_seen_at = $4, pages = $5::jsonb
+           WHERE id = $1`,
+          [input.sessionId, nextIp, nextCountry, now, JSON.stringify(pages)]
+        );
+      }
+
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+    return;
+  }
+
+  await mutateDb((db) => {
+    let session = db.visitors.find((v) => v.id === input.sessionId);
+    if (!session) {
+      session = {
+        id: input.sessionId,
+        ip: input.ip,
+        country: input.country,
+        city: input.city,
+        region: input.region,
+        device: input.device,
+        deviceType: input.deviceType,
+        browser: input.browser,
+        os: input.os,
+        userAgent: input.userAgent,
+        referrer: input.referrer,
+        startedAt: now,
+        lastSeenAt: now,
+        pages: [],
+      };
+      db.visitors.unshift(session);
+      if (db.visitors.length > 1000) {
+        db.visitors.length = 1000;
+      }
+    } else {
+      session.lastSeenAt = now;
+      if (session.ip === "127.0.0.1" && input.ip !== "127.0.0.1") {
+        session.ip = input.ip;
+      }
+      if (
+        (session.country === "Unknown" ||
+          session.country === "Localhost (DEV)") &&
+        input.country !== "Unknown"
+      ) {
+        session.country = input.country;
+      }
+    }
+
+    const lastPage = session.pages[session.pages.length - 1];
+    if (!lastPage || lastPage.path !== input.path) {
+      session.pages.push({
+        path: input.path,
+        title: input.title,
+        enteredAt: now,
+        lastActiveAt: now,
+        durationSeconds: input.deltaSeconds,
+      });
+    } else {
+      lastPage.lastActiveAt = now;
+      lastPage.durationSeconds += input.deltaSeconds;
+      if (input.title && !lastPage.title) {
+        lastPage.title = input.title;
+      }
+    }
+  });
+}
+
+export async function clearAllVisitors(): Promise<void> {
+  if (getPostgresUrl()) {
+    const pool = await ensurePgTables();
+    await pool.query(`DELETE FROM nosa_visitors`);
+    return;
+  }
+  await mutateDb((db) => {
+    db.visitors = [];
+  });
 }
 
 export function normalizeSlug(raw: string): string {
@@ -178,6 +627,12 @@ export async function getPublishedPage(
   slug: string
 ): Promise<CustomPageRecord | null> {
   const normalized = normalizeSlug(slug);
+  if (getPostgresUrl()) {
+    const pages = await pgReadKv<Record<string, CustomPageRecord>>("pages", {});
+    const page = pages[normalized];
+    if (!page || !page.published) return null;
+    return page;
+  }
   const db = await readDb();
   const page = db.pages[normalized];
   if (!page || !page.published) return null;

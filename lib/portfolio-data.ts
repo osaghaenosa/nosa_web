@@ -64,6 +64,16 @@ export const NAV_ITEMS = [
   { num: "8", label: "Editing", href: "/video-editing" },
 ] as const;
 
+export const DESKTOP_NAV_ITEMS = [
+  { num: "1", label: "Home", href: "/" },
+  { num: "2", label: "About", href: "/about" },
+  { num: "3", label: "Works", href: "/works" },
+  { num: "4", label: "Courses", href: "/courses" },
+  { num: "5", label: "Services", href: "/services" },
+  { num: "6", label: "Partners", href: "/partners" },
+  { num: "7", label: "Editing", href: "/video-editing" },
+] as const;
+
 export interface ProjectItem {
   title: string;
   role: string;

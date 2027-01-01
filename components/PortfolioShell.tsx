@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { VisitorTracker } from "@/components/VisitorTracker";
-import { CONTACT_EMAIL, CONTACT_LINKS, NAV_ITEMS } from "@/lib/portfolio-data";
+import {
+  CONTACT_EMAIL,
+  CONTACT_LINKS,
+  DESKTOP_NAV_ITEMS,
+  NAV_ITEMS,
+} from "@/lib/portfolio-data";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = [
@@ -201,7 +206,7 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
 
           <nav aria-label="Main">
             <ul>
-              {NAV_ITEMS.map((item) => {
+              {DESKTOP_NAV_ITEMS.map((item) => {
                 const active = pathname === item.href;
                 return (
                   <li key={item.href}>
@@ -258,7 +263,6 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                 </svg>
               )}
-              <span>{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
             <Link className="btn" href="/contact" onClick={() => setMenuOpen(false)}>
               <span className="roll">
@@ -267,7 +271,7 @@ export function PortfolioShell({ children }: { children: React.ReactNode }) {
             </Link>
             <button
               type="button"
-              className={`burger ${menuOpen ? "open" : ""}`}
+              className={`burger ${menuOpen ? "is-open" : ""}`}
               aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"

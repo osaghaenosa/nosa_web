@@ -89,7 +89,7 @@ export function VisitorTracker() {
       } else {
         lastFlushRef.current = Date.now();
       }
-    }, 10000);
+    }, 5000);
 
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {

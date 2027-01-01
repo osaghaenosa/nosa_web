@@ -8,6 +8,7 @@ import type {
   CustomPageRecord,
   DeviceType,
   SentEmailRecord,
+  StorageStatusInfo,
   VisitorSession,
 } from "@/lib/storage";
 import type { ResendRemoteEmail } from "@/lib/resend";
@@ -145,6 +146,9 @@ export function AdminDashboard({
 
   const [tab, setTab] = useState<AdminTab>("overview");
   const [loadingData, setLoadingData] = useState(false);
+  const [liveMode, setLiveMode] = useState(true);
+  const [storageInfo, setStorageInfo] = useState<StorageStatusInfo | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
 
   const [visitors, setVisitors] = useState<VisitorSession[]>([]);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
@@ -207,13 +211,17 @@ export function AdminDashboard({
   const [studioStatus, setStudioStatus] = useState<string | null>(null);
   const [savingPage, setSavingPage] = useState(false);
 
-  const loadAll = useCallback(async () => {
-    setLoadingData(true);
+  const loadAll = useCallback(async (opts?: { silent?: boolean; visitorsOnly?: boolean }) => {
+    const silent = opts?.silent ?? false;
+    const visitorsOnly = opts?.visitorsOnly ?? false;
+    if (!silent) setLoadingData(true);
     try {
-      const [ovRes, emRes] = await Promise.all([
-        fetch("/api/admin/overview", { cache: "no-store" }),
-        fetch("/api/admin/emails", { cache: "no-store" }),
-      ]);
+      const ovPromise = fetch("/api/admin/overview", { cache: "no-store" });
+      const emPromise = visitorsOnly
+        ? Promise.resolve(null)
+        : fetch("/api/admin/emails", { cache: "no-store" });
+
+      const [ovRes, emRes] = await Promise.all([ovPromise, emPromise]);
 
       if (ovRes.status === 401) {
         setAuthenticated(false);
@@ -229,6 +237,8 @@ export function AdminDashboard({
           resendConfigured: boolean;
           founderEmail: string;
           defaultFrom: string;
+          storage?: StorageStatusInfo;
+          serverTime?: string;
         };
         setVisitors(ov.visitors || []);
         setMessages(ov.messages || []);
@@ -238,9 +248,11 @@ export function AdminDashboard({
         setFounderEmail(ov.founderEmail || "founder@nosaosaghae.com");
         setDefaultFrom(ov.defaultFrom || "Nosa Osaghae <founder@nosaosaghae.com>");
         setComposeFrom((prev) => prev || ov.defaultFrom);
+        if (ov.storage) setStorageInfo(ov.storage);
+        setLastSyncedAt(ov.serverTime || new Date().toISOString());
       }
 
-      if (emRes.ok) {
+      if (emRes && emRes.ok) {
         const em = (await emRes.json()) as {
           remoteOk: boolean;
           remoteError?: string;
@@ -254,7 +266,7 @@ export function AdminDashboard({
         }
       }
     } finally {
-      setLoadingData(false);
+      if (!silent) setLoadingData(false);
     }
   }, []);
 
@@ -265,6 +277,14 @@ export function AdminDashboard({
     }, 0);
     return () => window.clearTimeout(id);
   }, [authenticated, loadAll]);
+
+  useEffect(() => {
+    if (!authenticated || !liveMode) return;
+    const interval = window.setInterval(() => {
+      void loadAll({ silent: true, visitorsOnly: true });
+    }, 3000);
+    return () => window.clearInterval(interval);
+  }, [authenticated, liveMode, loadAll]);
 
   const loadPageIntoStudio = useCallback(
     (slug: string, pageList: CustomPageRecord[] = pages) => {
@@ -348,6 +368,25 @@ export function AdminDashboard({
   const unreadCount = useMemo(
     () => messages.filter((m) => m.status === "unread").length,
     [messages]
+  );
+
+  const syncedMs = useMemo(
+    () => (lastSyncedAt ? Date.parse(lastSyncedAt) : 0),
+    [lastSyncedAt]
+  );
+
+  const isVisitorActive = useCallback(
+    (v: VisitorSession) => {
+      if (!syncedMs) return false;
+      const seenMs = Date.parse(v.lastSeenAt);
+      return Number.isFinite(seenMs) && syncedMs - seenMs <= 30_000;
+    },
+    [syncedMs]
+  );
+
+  const activeVisitorsCount = useMemo(
+    () => visitors.filter((v) => isVisitorActive(v)).length,
+    [visitors, isVisitorActive]
   );
 
   const selectedMessage = useMemo(
@@ -604,14 +643,44 @@ export function AdminDashboard({
         <div>
           <p className="adm-kpi-label" style={{ marginBottom: "4px" }}>
             Nosa Osaghae · Command Center
+            {storageInfo ? ` · ${storageInfo.label}` : ""}
           </p>
           <h1>Admin Dashboard</h1>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "10px",
+            alignItems: "center",
+          }}
+        >
           <button
             type="button"
             className="adm-btn ghost"
-            onClick={loadAll}
+            onClick={() => setLiveMode((v) => !v)}
+            title="Toggle 3-second real-time visitor polling"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              borderColor: liveMode ? "var(--accent)" : undefined,
+            }}
+          >
+            <span
+              style={{
+                width: "8px",
+                height: "8px",
+                borderRadius: "50%",
+                background: liveMode ? "var(--accent)" : "var(--mute)",
+              }}
+            />
+            {liveMode ? "LIVE · 3s" : "Live Paused"}
+          </button>
+          <button
+            type="button"
+            className="adm-btn ghost"
+            onClick={() => void loadAll()}
             disabled={loadingData}
           >
             {loadingData ? "Refreshing..." : "Refresh Data"}
@@ -660,6 +729,40 @@ export function AdminDashboard({
         ))}
       </div>
 
+      {storageInfo && !storageInfo.persistent ? (
+        <div
+          className="adm-card"
+          style={{
+            marginBottom: "18px",
+            borderColor: "rgba(239, 68, 68, 0.45)",
+            background: "rgba(239, 68, 68, 0.06)",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "10px",
+            }}
+          >
+            <div>
+              <strong style={{ color: "#ef4444", fontSize: "13px" }}>
+                Ephemeral Serverless Storage (/tmp)
+              </strong>
+              <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--mute)" }}>
+                Set <code>DATABASE_URL</code> (PostgreSQL / Neon / Supabase) or{" "}
+                <code>UPSTASH_REDIS_REST_URL</code> +{" "}
+                <code>UPSTASH_REDIS_REST_TOKEN</code> in your hosting environment
+                variables so visitors persist permanently across instances.
+              </p>
+            </div>
+            <span className="adm-pill red">Not Persistent</span>
+          </div>
+        </div>
+      ) : null}
+
       {/* OVERVIEW TAB */}
       {tab === "overview" ? (
         <div style={{ display: "grid", gap: "20px" }}>
@@ -668,7 +771,10 @@ export function AdminDashboard({
               <div className="adm-kpi-label">Tracked Visitors</div>
               <div className="adm-kpi-val">{visitors.length}</div>
               <p style={{ margin: "6px 0 0", fontSize: "12px", color: "var(--mute)" }}>
-                Mobile: {visitors.filter((v) => v.deviceType === "Mobile").length}{" "}
+                <strong style={{ color: "var(--accent)" }}>
+                  {activeVisitorsCount} active now
+                </strong>{" "}
+                · Mobile: {visitors.filter((v) => v.deviceType === "Mobile").length}{" "}
                 · Desktop:{" "}
                 {visitors.filter((v) => v.deviceType === "Desktop").length}
               </p>
@@ -751,7 +857,12 @@ export function AdminDashboard({
                           <strong>
                             {v.country} · {v.ip}
                           </strong>
-                          <span className="adm-pill">{v.deviceType}</span>
+                          <div style={{ display: "flex", gap: "6px" }}>
+                            {isVisitorActive(v) ? (
+                              <span className="adm-pill green">Active now</span>
+                            ) : null}
+                            <span className="adm-pill">{v.deviceType}</span>
+                          </div>
                         </div>
                         <div
                           style={{
@@ -878,19 +989,43 @@ export function AdminDashboard({
                 </button>
               )
             )}
-            <button
-              type="button"
-              className="adm-btn danger"
-              style={{ marginLeft: "auto" }}
-              onClick={async () => {
-                await fetch("/api/admin/overview?target=visitors", {
-                  method: "DELETE",
-                });
-                loadAll();
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "8px",
+                marginLeft: "auto",
               }}
             >
-              Clear Logs
-            </button>
+              {storageInfo ? (
+                <span
+                  className={`adm-pill ${storageInfo.persistent ? "green" : "red"}`}
+                  title={
+                    lastSyncedAt
+                      ? `Last synced ${formatDateTime(lastSyncedAt)}`
+                      : undefined
+                  }
+                >
+                  {storageInfo.label}
+                </span>
+              ) : null}
+              <span className="adm-pill green">
+                {activeVisitorsCount} Active Now
+              </span>
+              <button
+                type="button"
+                className="adm-btn danger"
+                onClick={async () => {
+                  await fetch("/api/admin/overview?target=visitors", {
+                    method: "DELETE",
+                  });
+                  void loadAll();
+                }}
+              >
+                Clear Logs
+              </button>
+            </div>
           </div>
 
           <div className="adm-table-wrap">
@@ -920,13 +1055,17 @@ export function AdminDashboard({
                     return (
                       <tr key={v.id}>
                         <td>
-                          <strong>{v.country}</strong>
-                          {v.city ? (
-                            <span style={{ color: "var(--mute)" }}>
-                              {" "}
-                              ({v.city})
-                            </span>
-                          ) : null}
+                          <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                            <strong>{v.country}</strong>
+                            {v.city ? (
+                              <span style={{ color: "var(--mute)" }}>
+                                ({v.city})
+                              </span>
+                            ) : null}
+                            {isVisitorActive(v) ? (
+                              <span className="adm-pill green">Active now</span>
+                            ) : null}
+                          </div>
                           <div
                             style={{
                               fontFamily: "monospace",
@@ -1304,7 +1443,7 @@ export function AdminDashboard({
               <button
                 type="button"
                 className="adm-btn ghost"
-                onClick={loadAll}
+                onClick={() => void loadAll()}
               >
                 Sync Resend
               </button>
