@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { MongoClient, type Db } from "mongodb";
 import { Pool } from "pg";
 
 export type DeviceType = "Mobile" | "Tablet" | "Desktop" | "Bot";
@@ -113,7 +114,7 @@ export interface SiteDatabase {
 }
 
 export interface StorageStatusInfo {
-  backend: "postgres" | "upstash" | "local_file" | "ephemeral_tmp";
+  backend: "mongodb" | "postgres" | "upstash" | "local_file" | "ephemeral_tmp";
   persistent: boolean;
   label: string;
 }
@@ -124,6 +125,27 @@ const DEFAULT_DB: SiteDatabase = {
   emails: [],
   pages: {},
 };
+
+function getMongoConfig(): { uri: string; dbName: string } | null {
+  const uri = (
+    process.env.MONGODB_URI ||
+    process.env.MONGO_URL ||
+    process.env.MONGODB_URL ||
+    ""
+  ).trim();
+  if (!uri) return null;
+
+  const explicitDb = (process.env.MONGODB_DB_NAME || "").trim();
+  if (explicitDb) return { uri, dbName: explicitDb };
+
+  try {
+    const parsed = new URL(uri);
+    const pathDb = parsed.pathname.replace(/^\/+/, "").split("/")[0]?.trim();
+    return { uri, dbName: pathDb || "nosa_web" };
+  } catch {
+    return { uri, dbName: "nosa_web" };
+  }
+}
 
 function getPostgresUrl(): string | null {
   const url =
@@ -150,6 +172,13 @@ function getUpstashConfig(): { url: string; token: string } | null {
 }
 
 export function getStorageInfo(): StorageStatusInfo {
+  if (getMongoConfig()) {
+    return {
+      backend: "mongodb",
+      persistent: true,
+      label: "MongoDB Database Connected",
+    };
+  }
   if (getPostgresUrl()) {
     return {
       backend: "postgres",
@@ -168,7 +197,7 @@ export function getStorageInfo(): StorageStatusInfo {
     return {
       backend: "ephemeral_tmp",
       persistent: false,
-      label: "Ephemeral /tmp Storage (Set DATABASE_URL or UPSTASH_REDIS_REST_URL)",
+      label: "Ephemeral /tmp Storage (Set MONGODB_URI)",
     };
   }
   return {
@@ -176,6 +205,80 @@ export function getStorageInfo(): StorageStatusInfo {
     persistent: true,
     label: "Local Disk Database (data/site-db.json)",
   };
+}
+
+// ============================================================
+// 0. MONGODB BACKEND
+// ============================================================
+interface MongoSiteKvDoc {
+  _id: string;
+  data: unknown;
+  updatedAt: string;
+}
+
+const globalForMongo = globalThis as unknown as {
+  __nosaMongoClientPromise?: Promise<MongoClient>;
+  __nosaMongoUri?: string;
+  __nosaMongoIdxInit?: Promise<void>;
+};
+
+async function getMongoDb(): Promise<Db> {
+  const cfg = getMongoConfig()!;
+  if (
+    !globalForMongo.__nosaMongoClientPromise ||
+    globalForMongo.__nosaMongoUri !== cfg.uri
+  ) {
+    const client = new MongoClient(cfg.uri, {
+      maxPoolSize: 5,
+      serverSelectionTimeoutMS: 8000,
+    });
+    globalForMongo.__nosaMongoUri = cfg.uri;
+    globalForMongo.__nosaMongoClientPromise = client.connect().catch((err) => {
+      globalForMongo.__nosaMongoClientPromise = undefined;
+      globalForMongo.__nosaMongoIdxInit = undefined;
+      throw err;
+    });
+  }
+
+  const connectedClient = await globalForMongo.__nosaMongoClientPromise;
+  const db = connectedClient.db(cfg.dbName);
+
+  if (!globalForMongo.__nosaMongoIdxInit) {
+    globalForMongo.__nosaMongoIdxInit = (async () => {
+      const visitorsCol = db.collection<VisitorSession>("visitors");
+      await Promise.all([
+        visitorsCol.createIndex({ id: 1 }, { unique: true }),
+        visitorsCol.createIndex({ lastSeenAt: -1 }),
+      ]);
+    })().catch((err) => {
+      globalForMongo.__nosaMongoIdxInit = undefined;
+      throw err;
+    });
+  }
+
+  await globalForMongo.__nosaMongoIdxInit;
+  return db;
+}
+
+async function mongoReadKv<T>(db: Db, key: string, fallback: T): Promise<T> {
+  const kv = db.collection<MongoSiteKvDoc>("site_kv");
+  const doc = await kv.findOne({ _id: key });
+  if (!doc || doc.data === undefined) return fallback;
+  return doc.data as T;
+}
+
+async function mongoWriteKv<T>(db: Db, key: string, data: T): Promise<void> {
+  const kv = db.collection<MongoSiteKvDoc>("site_kv");
+  await kv.updateOne(
+    { _id: key },
+    {
+      $set: {
+        data,
+        updatedAt: new Date().toISOString(),
+      },
+    },
+    { upsert: true }
+  );
 }
 
 // ============================================================
@@ -370,6 +473,27 @@ async function fileWrite(db: SiteDatabase): Promise<void> {
 let writeChain: Promise<unknown> = Promise.resolve();
 
 export async function readDb(): Promise<SiteDatabase> {
+  if (getMongoConfig()) {
+    const db = await getMongoDb();
+    const [visitors, messages, emails, pages] = await Promise.all([
+      db
+        .collection<VisitorSession>("visitors")
+        .find({}, { projection: { _id: 0 } })
+        .sort({ lastSeenAt: -1 })
+        .limit(1000)
+        .toArray(),
+      mongoReadKv<ContactMessage[]>(db, "messages", []),
+      mongoReadKv<SentEmailRecord[]>(db, "emails", []),
+      mongoReadKv<Record<string, CustomPageRecord>>(db, "pages", {}),
+    ]);
+    return {
+      visitors: Array.isArray(visitors) ? visitors : [],
+      messages: Array.isArray(messages) ? messages : [],
+      emails: Array.isArray(emails) ? emails : [],
+      pages: pages && typeof pages === "object" ? pages : {},
+    };
+  }
+
   if (getPostgresUrl()) {
     const pool = await ensurePgTables();
     const [visRes, messages, emails, pages] = await Promise.all([
@@ -399,6 +523,18 @@ export async function mutateDb<T>(
   mutator: (db: SiteDatabase) => Promise<T> | T
 ): Promise<T> {
   const run = writeChain.then(async () => {
+    if (getMongoConfig()) {
+      const mdb = await getMongoDb();
+      const db = await readDb();
+      const result = await mutator(db);
+      await Promise.all([
+        mongoWriteKv(mdb, "messages", db.messages),
+        mongoWriteKv(mdb, "emails", db.emails),
+        mongoWriteKv(mdb, "pages", db.pages),
+      ]);
+      return result;
+    }
+
     if (getPostgresUrl()) {
       const db = await readDb();
       const result = await mutator(db);
@@ -447,6 +583,124 @@ export interface VisitorPingInput {
 
 export async function recordVisitorPing(input: VisitorPingInput): Promise<void> {
   const now = new Date().toISOString();
+
+  if (getMongoConfig()) {
+    const db = await getMongoDb();
+    const col = db.collection<VisitorSession>("visitors");
+    const existing = await col.findOne(
+      { id: input.sessionId },
+      { projection: { _id: 0 } }
+    );
+
+    if (!existing) {
+      const newSession: VisitorSession = {
+        id: input.sessionId,
+        ip: input.ip,
+        country: input.country,
+        city: input.city,
+        region: input.region,
+        device: input.device,
+        deviceType: input.deviceType,
+        browser: input.browser,
+        os: input.os,
+        userAgent: input.userAgent,
+        referrer: input.referrer,
+        startedAt: now,
+        lastSeenAt: now,
+        pages: [
+          {
+            path: input.path,
+            title: input.title,
+            enteredAt: now,
+            lastActiveAt: now,
+            durationSeconds: input.deltaSeconds,
+          },
+        ],
+      };
+
+      const upsertRes = await col.updateOne(
+        { id: input.sessionId },
+        { $setOnInsert: newSession },
+        { upsert: true }
+      );
+      if (upsertRes.upsertedCount > 0) {
+        return;
+      }
+      // Concurrent request inserted first; re-fetch and append cleanly below.
+      const raced = await col.findOne(
+        { id: input.sessionId },
+        { projection: { _id: 0 } }
+      );
+      if (raced) {
+        const pages: PageVisitEntry[] = Array.isArray(raced.pages)
+          ? [...raced.pages]
+          : [];
+        const lastPage = pages[pages.length - 1];
+        if (!lastPage || lastPage.path !== input.path) {
+          pages.push({
+            path: input.path,
+            title: input.title,
+            enteredAt: now,
+            lastActiveAt: now,
+            durationSeconds: input.deltaSeconds,
+          });
+        } else {
+          lastPage.lastActiveAt = now;
+          lastPage.durationSeconds += input.deltaSeconds;
+        }
+        await col.updateOne(
+          { id: input.sessionId },
+          { $set: { lastSeenAt: now, pages } }
+        );
+      }
+      return;
+    }
+
+    const pages: PageVisitEntry[] = Array.isArray(existing.pages)
+      ? [...existing.pages]
+      : [];
+    const lastPage = pages[pages.length - 1];
+
+    if (!lastPage || lastPage.path !== input.path) {
+      pages.push({
+        path: input.path,
+        title: input.title,
+        enteredAt: now,
+        lastActiveAt: now,
+        durationSeconds: input.deltaSeconds,
+      });
+    } else {
+      lastPage.lastActiveAt = now;
+      lastPage.durationSeconds += input.deltaSeconds;
+      if (input.title && !lastPage.title) {
+        lastPage.title = input.title;
+      }
+    }
+
+    const nextIp =
+      existing.ip === "127.0.0.1" && input.ip !== "127.0.0.1"
+        ? input.ip
+        : existing.ip;
+    const nextCountry =
+      (existing.country === "Unknown" ||
+        existing.country === "Localhost (DEV)") &&
+      input.country !== "Unknown"
+        ? input.country
+        : existing.country;
+
+    await col.updateOne(
+      { id: input.sessionId },
+      {
+        $set: {
+          ip: nextIp,
+          country: nextCountry,
+          lastSeenAt: now,
+          pages,
+        },
+      }
+    );
+    return;
+  }
 
   if (getPostgresUrl()) {
     const pool = await ensurePgTables();
@@ -602,6 +856,11 @@ export async function recordVisitorPing(input: VisitorPingInput): Promise<void> 
 }
 
 export async function clearAllVisitors(): Promise<void> {
+  if (getMongoConfig()) {
+    const db = await getMongoDb();
+    await db.collection<VisitorSession>("visitors").deleteMany({});
+    return;
+  }
   if (getPostgresUrl()) {
     const pool = await ensurePgTables();
     await pool.query(`DELETE FROM nosa_visitors`);
@@ -627,6 +886,17 @@ export async function getPublishedPage(
   slug: string
 ): Promise<CustomPageRecord | null> {
   const normalized = normalizeSlug(slug);
+  if (getMongoConfig()) {
+    const db = await getMongoDb();
+    const pages = await mongoReadKv<Record<string, CustomPageRecord>>(
+      db,
+      "pages",
+      {}
+    );
+    const page = pages[normalized];
+    if (!page || !page.published) return null;
+    return page;
+  }
   if (getPostgresUrl()) {
     const pages = await pgReadKv<Record<string, CustomPageRecord>>("pages", {});
     const page = pages[normalized];

@@ -752,7 +752,8 @@ export function AdminDashboard({
                 Ephemeral Serverless Storage (/tmp)
               </strong>
               <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--mute)" }}>
-                Set <code>DATABASE_URL</code> (PostgreSQL / Neon / Supabase) or{" "}
+                Set <code>MONGODB_URI</code> (MongoDB Atlas),{" "}
+                <code>DATABASE_URL</code> (PostgreSQL), or{" "}
                 <code>UPSTASH_REDIS_REST_URL</code> +{" "}
                 <code>UPSTASH_REDIS_REST_TOKEN</code> in your hosting environment
                 variables so visitors persist permanently across instances.
