@@ -103,33 +103,33 @@ export const PROJECTS: ProjectItem[] = [
     role: "Software product",
     description:
       "Software that helps businesses manage their inventory, branches, products, and operations.",
-    image: "/images/story/ch04-client-meeting.jpg",
-    imagePosition: "center 24%",
+    image: "/images/works/zacnos-inventory.jpg",
+    imagePosition: "center center",
     icon: "/images/projects/zacnosinventory.png",
     iconAlt: "Zacnos Inventory icon",
-    imageAlt: "Business meeting discussing Zacnos Inventory operations",
+    imageAlt: "Warehouse and multi-aisle inventory shelving managed with Zacnos Inventory",
   },
   {
     title: "Sharp Aza",
     role: "Fintech concept",
     description:
       "A financial technology concept built around bill payments, gift cards, cryptocurrency conversions, and referrals.",
-    image: "/images/story/native-kaftan.jpg",
-    imagePosition: "center 22%",
+    image: "/images/works/sharp-aza.jpg",
+    imagePosition: "center center",
     icon: "/images/projects/sharpaza.png",
     iconAlt: "Sharp Aza icon",
-    imageAlt: "Nosa Osaghae building Sharp Aza fintech concept",
+    imageAlt: "Contactless mobile payment and fintech checkout terminal representing Sharp Aza",
   },
   {
     title: "Video Editing",
     role: "Creative work · Full portfolio",
     description:
       "Started on a phone in early 2026. Editing, sound design, and pacing that earned about $1,000 and paid off the debt.",
-    image: "/images/story/bleed01-frame.jpg",
-    imagePosition: "center 32%",
+    image: "/images/works/video-editing.jpg",
+    imagePosition: "center center",
     icon: "/images/projects/video-editing.svg",
     iconAlt: "Video editing icon",
-    imageAlt: "Nosa Osaghae framing a visual story with his hands",
+    imageAlt: "Multi-track video editing timeline on a studio monitor",
     href: "/video-editing",
   },
   {
@@ -137,11 +137,11 @@ export const PROJECTS: ProjectItem[] = [
     role: "Content",
     description:
       "An account that reached 500 followers, with thousands of likes and videos in the tens of thousands of views.",
-    image: "/images/story/ch05-creator-mic.jpg",
-    imagePosition: "center 20%",
+    image: "/images/works/tiktok.jpg",
+    imagePosition: "center center",
     icon: "/images/projects/tiktok.svg",
     iconAlt: "TikTok icon",
-    imageAlt: "Nosa Osaghae filming content outdoors with a clip-on microphone",
+    imageAlt: "Smartphone creator rig mounted on a tripod with studio lights for short-form TikTok filming",
     href: "https://www.tiktok.com/@thetechweapon",
   },
   {
@@ -149,11 +149,11 @@ export const PROJECTS: ProjectItem[] = [
     role: "Content · Finance and economics",
     description:
       "A channel that crossed 1,000 subscribers, with one video passing 120,000 views.",
-    image: "/images/story/late-grind.jpg",
-    imagePosition: "center 68%",
+    image: "/images/works/youtube.jpg",
+    imagePosition: "center center",
     icon: "/images/projects/youtube.svg",
     iconAlt: "YouTube channel icon",
-    imageAlt: "Nosa Osaghae behind the scenes creating YouTube content",
+    imageAlt: "Studio condenser microphone, headphones, and editing workstation for YouTube production",
   },
   {
     title: "LinkedIn",
@@ -172,153 +172,262 @@ export const PROJECTS: ProjectItem[] = [
 export type OfferCategory = "courses" | "mentorship" | "classes" | "materials";
 
 export interface CourseOffer {
+  slug: string;
   category: OfferCategory;
   tag: string;
   title: string;
   summary: string;
-  bullets: [string, string, string];
+  fullDescription: string;
+  bullets: string[];
+  benefits: string[];
   format: string;
+  duration?: string;
+  price?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
   image: string;
   imagePosition?: string;
 }
 
 export const COURSE_OFFERS: CourseOffer[] = [
   {
+    slug: "phone-first-video-editing",
     category: "courses",
     tag: "Course",
     title: "Phone-First Video Editing",
     summary:
       "Learn to edit videos that hold attention using just your phone.",
+    fullDescription:
+      "You do not need an expensive workstation to deliver client-grade edits. This course walks step-by-step through the exact mobile workflow that took Nosa from his first smartphone cuts to earning around $1,000 from real clients.",
     bullets: [
       "An editing workflow from start to finish",
       "Sound design and transitions",
       "Pacing that keeps people watching",
     ],
+    benefits: [
+      "Produce sharp, high-retention short-form and ad edits strictly on your phone",
+      "Master audio layering, SFX timing, and clean cuts that stop viewers from scrolling",
+      "Build repeatable project templates so you edit faster without sacrificing quality",
+      "Walk away with portfolio-ready pieces you can pitch to real clients immediately",
+    ],
     format: "Video lessons",
+    duration: "Self-paced · 6 modules",
+    price: "$29 / ₦35,000",
     image: "/images/courses/short-form-editing.jpg",
   },
   {
+    slug: "from-skill-to-paid-work",
     category: "courses",
     tag: "Course",
     title: "From Skill to Paid Work",
     summary:
       "Position your skills, find clients and turn attention into money.",
+    fullDescription:
+      "Being good at your craft is only half the battle. Built from sending 500+ cold emails and refining real client outreach, this course breaks down how to package your skill into an irresistible offer and close international clients.",
     bullets: [
       "Positioning and clear offers",
       "Outreach and cold email basics",
       "Pricing and negotiation",
     ],
+    benefits: [
+      "Turn raw editing or technical skills into a clear, high-trust service offer",
+      "Send personalized cold emails and LinkedIn messages that actually earn replies",
+      "Confidently price projects at $50, $150, and $300+ without undercutting yourself",
+      "Handle client calls, revisions, and invoicing smoothly from anywhere",
+    ],
     format: "Video lessons",
+    duration: "Self-paced · 5 modules",
+    price: "$39 / ₦45,000",
     image: "/images/story/ch04-client-meeting.jpg",
   },
   {
+    slug: "ship-your-first-software-product",
     category: "courses",
     tag: "Course",
     title: "Ship Your First Software Product",
     summary: "Go from an idea in your head to a working product.",
+    fullDescription:
+      "Learn how builders go from zero to live production software without getting trapped in endless tutorials. Covering APIs, databases, authentication, payments, and shipping practical business tools.",
     bullets: [
       "Connecting APIs and integrations",
       "Backends and interfaces",
       "Deploying a real application",
     ],
+    benefits: [
+      "Design full-stack interfaces and clean data models people genuinely use",
+      "Connect payment gateways, transactional emails, and external APIs reliably",
+      "Ship and deploy a live web application under your own domain",
+      "Think like a founder-engineer when debugging and iterating quickly",
+    ],
     format: "Video lessons and projects",
+    duration: "Self-paced · 8 lessons",
+    price: "$49 / ₦55,000",
     image: "/images/courses/fullstack-saas.jpg",
   },
   {
+    slug: "create-and-sell-with-ai",
     category: "courses",
     tag: "Course",
     title: "Create and Sell with AI",
     summary:
       "Use your skills and the tools you already have to make something people will pay for.",
+    fullDescription:
+      "AI lowers the barrier to execution, which means taste, positioning, and problem selection matter more than ever. Learn how to combine AI tools with your real skills to ship digital products and client deliverables faster.",
     bullets: [
       "Knowing what to create",
       "Knowing who needs it",
       "Positioning and selling it",
     ],
+    benefits: [
+      "Spot real problems businesses will pay to solve right now",
+      "Accelerate scripting, design, prototyping, and content production with AI",
+      "Package AI-assisted workflows into sellable retainers and digital assets",
+      "Stand out through human taste and storytelling instead of generic AI output",
+    ],
     format: "Video lessons",
+    duration: "Self-paced · 5 modules",
+    price: "$35 / ₦40,000",
     image: "/images/courses/ai-storytelling.jpg",
   },
   {
+    slug: "1-on-1-mentorship",
     category: "mentorship",
     tag: "Mentorship",
     title: "1-on-1 Mentorship",
     summary:
       "Personal guidance on video editing, tech or business, built around your goals.",
+    fullDescription:
+      "Direct, personalized mentorship tailored completely to where you are right now. Whether you want to level up your video editing rate, launch a software product, or fix your client acquisition funnel, we build an actionable roadmap together.",
     bullets: [
       "A clear goal and roadmap",
       "Regular check-in calls",
       "Honest feedback on your work",
     ],
+    benefits: [
+      "A custom 30-to-90-day execution roadmap built around your skills and resources",
+      "Direct critique of your edits, portfolio, outreach scripts, or code every week",
+      "Private 1-on-1 strategy calls plus ongoing accountability check-ins",
+      "Honest, practical guidance drawn from real building, freelancing, and shipping",
+    ],
     format: "Private calls",
+    duration: "Monthly / Custom cohort",
+    price: "$120 / month (optional custom plans)",
     image: "/images/story/ch03-team-office.jpg",
   },
   {
+    slug: "group-mentorship",
     category: "mentorship",
     tag: "Mentorship",
     title: "Group Mentorship",
     summary:
       "Learn alongside other builders and creators with shared sessions and accountability.",
+    fullDescription:
+      "A tight-knit cohort for ambitious editors, developers, and creators who want structure, live Q&A, peer reviews, and weekly momentum without going it alone.",
     bullets: [
       "Group calls and Q&A",
       "Peer feedback and support",
       "Shared goals and accountability",
     ],
+    benefits: [
+      "Weekly live group calls with breakdown sessions and open Q&A",
+      "Constructive peer reviews on your edits, projects, and cold pitches",
+      "Shared weekly milestones so you consistently finish what you start",
+      "Network directly with serious builders and creators on the same path",
+    ],
     format: "Group calls",
+    duration: "4-week cohort",
+    price: "$45 / cohort",
     image: "/images/story/brotherhood.jpg",
   },
   {
+    slug: "live-editing-masterclass",
     category: "classes",
     tag: "Class",
     title: "Live Editing Masterclass",
     summary:
       "A hands-on class where you edit alongside Nosa and get feedback in real time.",
+    fullDescription:
+      "Watch a complete high-retention edit come together from raw footage to final export, ask questions live as decisions are made, and get immediate feedback on your timeline pacing and sound design.",
     bullets: [
       "Edit a full video live",
       "Ask questions as you go",
       "Take home the project files",
     ],
+    benefits: [
+      "See real-time creative decision making from rough cut to polished export",
+      "Download practice footage, SFX stems, and reference project files",
+      "Ask live questions tailored to your editing bottlenecks",
+    ],
     format: "Live class",
+    duration: "2-hour interactive session",
     image: "/images/courses/short-form-editing.jpg",
   },
   {
+    slug: "live-build-workshop",
     category: "classes",
     tag: "Class",
     title: "Live Build Workshop",
     summary: "Watch an idea turn into a working app, step by step.",
+    fullDescription:
+      "An unscripted, practical build workshop showing how to scope an idea cleanly, wire up backend endpoints and APIs live, and push a working MVP online in one sitting.",
     bullets: [
       "Planning and scoping an idea",
       "Building with APIs live",
       "Launching and next steps",
     ],
+    benefits: [
+      "Learn how to scope small, shippable products instead of over-engineering",
+      "Follow along step-by-step with clean architecture and real API integrations",
+      "Get replay access and source code checklist after the live session",
+    ],
     format: "Live workshop",
+    duration: "2-hour build session",
     image: "/images/courses/fullstack-saas.jpg",
   },
   {
+    slug: "editing-starter-pack",
     category: "materials",
     tag: "Material",
     title: "Editing Starter Pack",
     summary:
       "Templates, sound effects and a checklist to speed up your editing.",
+    fullDescription:
+      "Plug-and-play sound effects, pacing templates, and a pre-export quality checklist designed so you stop hunting for assets before every edit and start shipping cleanly.",
     bullets: [
       "Editing templates",
       "Sound effects collection",
       "Pre-export checklist",
     ],
+    benefits: [
+      "Cut editing setup time in half with curated SFX and transition packs",
+      "Keep pacing and loudness consistent across every client delivery",
+      "Use the pre-export checklist before sending any draft to a client",
+    ],
     format: "Digital download",
-    image: "/images/story/bleed01-frame.jpg",
+    duration: "Instant access",
+    image: "/images/works/video-editing.jpg",
   },
   {
+    slug: "client-outreach-toolkit",
     category: "materials",
     tag: "Material",
     title: "Client Outreach Toolkit",
     summary:
       "Message templates, a pricing guide and a pitch checklist for finding your first clients.",
+    fullDescription:
+      "Practical cold email scripts, LinkedIn DM frameworks, pricing tiers, and follow-up cadences refined through hundreds of real outreach conversations.",
     bullets: [
       "Email and message templates",
       "Pricing guide",
       "Pitch checklist",
     ],
+    benefits: [
+      "Proven cold email and DM templates you can adapt without sounding robotic",
+      "Clear pricing anchor sheet for per-video, monthly retainer, and project rates",
+      "Step-by-step follow-up checklist so good leads never fall through the cracks",
+    ],
     format: "Digital download",
+    duration: "Instant access",
     image: "/images/story/late-grind.jpg",
     imagePosition: "center 68%",
   },

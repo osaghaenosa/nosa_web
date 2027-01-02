@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { MongoClient, type Db } from "mongodb";
 import { Pool } from "pg";
+import { COURSE_OFFERS, type OfferCategory } from "@/lib/portfolio-data";
 
 export type DeviceType = "Mobile" | "Tablet" | "Desktop" | "Bot";
 
@@ -106,11 +107,33 @@ export interface CustomPageRecord {
   updatedAt: string;
 }
 
+export interface CourseRecord {
+  id: string;
+  slug: string;
+  category: OfferCategory;
+  tag: string;
+  title: string;
+  summary: string;
+  fullDescription: string;
+  bullets: string[];
+  benefits: string[];
+  format: string;
+  duration?: string;
+  price?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  image: string;
+  imagePosition?: string;
+  published: boolean;
+  updatedAt: string;
+}
+
 export interface SiteDatabase {
   visitors: VisitorSession[];
   messages: ContactMessage[];
   emails: SentEmailRecord[];
   pages: Record<string, CustomPageRecord>;
+  courses?: CourseRecord[] | null;
 }
 
 export interface StorageStatusInfo {
@@ -124,6 +147,7 @@ const DEFAULT_DB: SiteDatabase = {
   messages: [],
   emails: [],
   pages: {},
+  courses: null,
 };
 
 function getMongoConfig(): { uri: string; dbName: string } | null {
@@ -442,6 +466,7 @@ function normalizeDbShape(parsed: Partial<SiteDatabase>): SiteDatabase {
     emails: Array.isArray(parsed.emails) ? parsed.emails : [],
     pages:
       parsed.pages && typeof parsed.pages === "object" ? parsed.pages : {},
+    courses: Array.isArray(parsed.courses) ? parsed.courses : null,
   };
 }
 
@@ -475,7 +500,7 @@ let writeChain: Promise<unknown> = Promise.resolve();
 export async function readDb(): Promise<SiteDatabase> {
   if (getMongoConfig()) {
     const db = await getMongoDb();
-    const [visitors, messages, emails, pages] = await Promise.all([
+    const [visitors, messages, emails, pages, courses] = await Promise.all([
       db
         .collection<VisitorSession>("visitors")
         .find({}, { projection: { _id: 0 } })
@@ -485,30 +510,34 @@ export async function readDb(): Promise<SiteDatabase> {
       mongoReadKv<ContactMessage[]>(db, "messages", []),
       mongoReadKv<SentEmailRecord[]>(db, "emails", []),
       mongoReadKv<Record<string, CustomPageRecord>>(db, "pages", {}),
+      mongoReadKv<CourseRecord[] | null>(db, "courses", null),
     ]);
     return {
       visitors: Array.isArray(visitors) ? visitors : [],
       messages: Array.isArray(messages) ? messages : [],
       emails: Array.isArray(emails) ? emails : [],
       pages: pages && typeof pages === "object" ? pages : {},
+      courses: Array.isArray(courses) ? courses : null,
     };
   }
 
   if (getPostgresUrl()) {
     const pool = await ensurePgTables();
-    const [visRes, messages, emails, pages] = await Promise.all([
+    const [visRes, messages, emails, pages, courses] = await Promise.all([
       pool.query(
         `SELECT * FROM nosa_visitors ORDER BY last_seen_at DESC LIMIT 1000`
       ),
       pgReadKv<ContactMessage[]>("messages", []),
       pgReadKv<SentEmailRecord[]>("emails", []),
       pgReadKv<Record<string, CustomPageRecord>>("pages", {}),
+      pgReadKv<CourseRecord[] | null>("courses", null),
     ]);
     return {
       visitors: visRes.rows.map(mapPgVisitorRow),
       messages: Array.isArray(messages) ? messages : [],
       emails: Array.isArray(emails) ? emails : [],
       pages: pages && typeof pages === "object" ? pages : {},
+      courses: Array.isArray(courses) ? courses : null,
     };
   }
 
@@ -527,22 +556,30 @@ export async function mutateDb<T>(
       const mdb = await getMongoDb();
       const db = await readDb();
       const result = await mutator(db);
-      await Promise.all([
+      const writes: Promise<void>[] = [
         mongoWriteKv(mdb, "messages", db.messages),
         mongoWriteKv(mdb, "emails", db.emails),
         mongoWriteKv(mdb, "pages", db.pages),
-      ]);
+      ];
+      if (Array.isArray(db.courses)) {
+        writes.push(mongoWriteKv(mdb, "courses", db.courses));
+      }
+      await Promise.all(writes);
       return result;
     }
 
     if (getPostgresUrl()) {
       const db = await readDb();
       const result = await mutator(db);
-      await Promise.all([
+      const writes: Promise<void>[] = [
         pgWriteKv("messages", db.messages),
         pgWriteKv("emails", db.emails),
         pgWriteKv("pages", db.pages),
-      ]);
+      ];
+      if (Array.isArray(db.courses)) {
+        writes.push(pgWriteKv("courses", db.courses));
+      }
+      await Promise.all(writes);
       return result;
     }
 
@@ -907,4 +944,158 @@ export async function getPublishedPage(
   const page = db.pages[normalized];
   if (!page || !page.published) return null;
   return page;
+}
+
+export function slugifyCourseTitle(raw: string): string {
+  return (
+    raw
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || `course-${Date.now()}`
+  );
+}
+
+export function getSeededCourses(): CourseRecord[] {
+  const now = new Date("2026-12-31T00:00:00.000Z").toISOString();
+  return COURSE_OFFERS.map((offer, idx) => ({
+    id: `crs_seed_${idx + 1}`,
+    slug: offer.slug,
+    category: offer.category,
+    tag: offer.tag,
+    title: offer.title,
+    summary: offer.summary,
+    fullDescription: offer.fullDescription,
+    bullets: [...offer.bullets],
+    benefits: [...offer.benefits],
+    format: offer.format,
+    duration: offer.duration || "",
+    price: offer.price || "",
+    ctaLabel: offer.ctaLabel || "",
+    ctaHref: offer.ctaHref || "",
+    image: offer.image,
+    imagePosition: offer.imagePosition || "center 24%",
+    published: true,
+    updatedAt: now,
+  }));
+}
+
+export async function getCourses(opts?: {
+  publishedOnly?: boolean;
+}): Promise<CourseRecord[]> {
+  let list: CourseRecord[] | null = null;
+  if (getMongoConfig()) {
+    const db = await getMongoDb();
+    list = await mongoReadKv<CourseRecord[] | null>(db, "courses", null);
+  } else if (getPostgresUrl()) {
+    list = await pgReadKv<CourseRecord[] | null>("courses", null);
+  } else {
+    const db = await readDb();
+    list = Array.isArray(db.courses) ? db.courses : null;
+  }
+
+  const resolved = Array.isArray(list) ? list : getSeededCourses();
+  if (opts?.publishedOnly) {
+    return resolved.filter((c) => c.published !== false);
+  }
+  return resolved;
+}
+
+export async function getCourseBySlug(
+  slug: string,
+  opts?: { includeUnpublished?: boolean }
+): Promise<CourseRecord | null> {
+  const target = slugifyCourseTitle(slug);
+  const courses = await getCourses({
+    publishedOnly: !opts?.includeUnpublished,
+  });
+  return courses.find((c) => slugifyCourseTitle(c.slug) === target) || null;
+}
+
+export async function upsertCourse(
+  input: Partial<CourseRecord>
+): Promise<CourseRecord> {
+  const now = new Date().toISOString();
+  return mutateDb((db) => {
+    const list: CourseRecord[] = Array.isArray(db.courses)
+      ? [...db.courses]
+      : getSeededCourses();
+
+    const title = (input.title || "").trim();
+    const baseSlug = slugifyCourseTitle(input.slug || title);
+    const id = (input.id || "").trim() || `crs_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    const existingIdx = list.findIndex((c) => c.id === id);
+
+    // Ensure unique slug among other courses
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (
+      list.some(
+        (c, idx) => idx !== existingIdx && c.slug === uniqueSlug
+      )
+    ) {
+      uniqueSlug = `${baseSlug}-${suffix++}`;
+    }
+
+    const category: OfferCategory =
+      input.category === "mentorship" ||
+      input.category === "classes" ||
+      input.category === "materials"
+        ? input.category
+        : "courses";
+
+    const defaultTag =
+      category === "mentorship"
+        ? "Mentorship"
+        : category === "classes"
+          ? "Class"
+          : category === "materials"
+            ? "Material"
+            : "Course";
+
+    const record: CourseRecord = {
+      id,
+      slug: uniqueSlug,
+      category,
+      tag: (input.tag || "").trim() || defaultTag,
+      title,
+      summary: (input.summary || "").trim(),
+      fullDescription: (input.fullDescription || "").trim(),
+      bullets: Array.isArray(input.bullets)
+        ? input.bullets.map((b) => String(b).trim()).filter(Boolean)
+        : [],
+      benefits: Array.isArray(input.benefits)
+        ? input.benefits.map((b) => String(b).trim()).filter(Boolean)
+        : [],
+      format: (input.format || "").trim() || "Video lessons",
+      duration: (input.duration || "").trim(),
+      price: (input.price || "").trim(),
+      ctaLabel: (input.ctaLabel || "").trim(),
+      ctaHref: (input.ctaHref || "").trim(),
+      image:
+        (input.image || "").trim() || "/images/courses/short-form-editing.jpg",
+      imagePosition: (input.imagePosition || "").trim() || "center 24%",
+      published: input.published !== undefined ? Boolean(input.published) : true,
+      updatedAt: now,
+    };
+
+    if (existingIdx >= 0) {
+      list[existingIdx] = record;
+    } else {
+      list.unshift(record);
+    }
+
+    db.courses = list;
+    return record;
+  });
+}
+
+export async function deleteCourse(idOrSlug: string): Promise<void> {
+  const key = idOrSlug.trim();
+  await mutateDb((db) => {
+    const list: CourseRecord[] = Array.isArray(db.courses)
+      ? [...db.courses]
+      : getSeededCourses();
+    db.courses = list.filter((c) => c.id !== key && c.slug !== key);
+  });
 }

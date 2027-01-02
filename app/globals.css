@@ -1587,6 +1587,244 @@ footer {
   margin-bottom: 14px;
 }
 
+.course-top-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.price-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.price-pill.lg {
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+.course-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  margin-bottom: 24px;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.course-back:hover {
+  color: var(--fg);
+  transform: translateX(-2px);
+}
+
+.course-detail-head {
+  max-width: 820px;
+  margin-bottom: 32px;
+}
+
+.course-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.course-meta-chip {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--mute);
+}
+
+.course-detail-head h1 {
+  margin: 0 0 14px;
+  font-size: clamp(32px, 5vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+.course-detail-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 0.95fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+
+.course-hero-img {
+  aspect-ratio: 16 / 10;
+  border-radius: 22px;
+  margin-bottom: 28px;
+}
+
+.course-sec {
+  padding-top: 26px;
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+.course-sec h3 {
+  margin: 0 0 14px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.course-copy {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.68;
+  color: var(--mute);
+  white-space: pre-line;
+}
+
+.benefit-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.benefit-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.benefit-idx {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+
+.benefit-item p {
+  margin: 3px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.course-inc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.course-inc-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.course-inc-list li span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.course-inc-list li strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.course-detail-side {
+  position: sticky;
+  top: 96px;
+}
+
+.course-sidebar-card {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px;
+  background: var(--card);
+}
+
+.course-price-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.course-price-label {
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.course-price-val {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.course-specs {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+
+.course-specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.course-specs dt {
+  color: var(--mute);
+}
+
+.course-specs dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.course-actions {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .course-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .course-detail-side {
+    position: static;
+  }
+}
+
 .ob h3 {
   margin: 0 0 8px;
   font-size: 21px;
@@ -1878,9 +2116,9 @@ footer {
 /* Admin Dashboard */
 .adm-wrap {
   width: 100%;
-  max-width: 1360px;
+  max-width: 1380px;
   margin: 0 auto;
-  padding: 28px clamp(16px, 3vw, 48px) 64px;
+  padding: 28px clamp(16px, 3vw, 48px) 72px;
 }
 
 .adm-head {
@@ -1889,9 +2127,14 @@ footer {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 22px;
+}
+
+.adm-shell-bar {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  margin-bottom: 18px;
 }
 
 .adm-head h1 {
@@ -1904,7 +2147,11 @@ footer {
 .adm-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
   margin-bottom: 24px;
 }
 
@@ -1912,10 +2159,10 @@ footer {
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--bg);
+  padding: 9px 15px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--mute);
   cursor: pointer;
   display: inline-flex;
@@ -1926,6 +2173,7 @@ footer {
 
 .adm-tab:hover {
   color: var(--fg);
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
 }
 
 .adm-tab.on {
@@ -1936,16 +2184,21 @@ footer {
 
 .adm-kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
   margin-bottom: 24px;
 }
 
 .adm-card {
   border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 18px 20px;
+  border-radius: 20px;
+  padding: 20px 22px;
   background: var(--bg);
+  transition: border-color 0.2s ease;
+}
+
+.adm-kpis .adm-card:hover {
+  border-color: color-mix(in srgb, var(--fg) 30%, var(--line));
 }
 
 .adm-card h3 {
@@ -2069,6 +2322,47 @@ footer {
   align-items: start;
 }
 
+.adm-course-grid {
+  display: grid;
+  grid-template-columns: 350px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.adm-course-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.adm-course-item:hover {
+  background: var(--card);
+}
+
+.adm-course-item.active {
+  border-color: var(--fg);
+  background: var(--card);
+}
+
+.adm-course-thumb {
+  width: 58px;
+  height: 44px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex: none;
+  border: 1px solid var(--line);
+}
+
 .adm-block-item {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -2119,9 +2413,8 @@ footer {
   .adm-kpis {
     grid-template-columns: repeat(2, 1fr);
   }
-  .adm-studio {
-    grid-template-columns: 1fr;
-  }
+  .adm-studio,
+  .adm-course-grid,
   .adm-split {
     grid-template-columns: 1fr;
   }

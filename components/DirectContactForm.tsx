@@ -4,12 +4,16 @@ import { useState } from "react";
 
 export function DirectContactForm({
   sourcePage = "/contact",
+  defaultSubject = "",
+  heading = "Send a direct message",
 }: {
   sourcePage?: string;
+  defaultSubject?: string;
+  heading?: string;
 }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(defaultSubject);
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
   const [status, setStatus] = useState<{
@@ -60,7 +64,7 @@ export function DirectContactForm({
 
   return (
     <div id="direct-contact" style={{ marginTop: "clamp(48px,7vw,84px)" }}>
-      <h3 className="sub">Send a direct message</h3>
+      <h3 className="sub">{heading}</h3>
       <p className="lead" style={{ marginBottom: "24px" }}>
         Leave your email and message below. Any reply goes straight back to your
         inbox.

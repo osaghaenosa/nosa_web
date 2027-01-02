@@ -1,11 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import {
-  CONTACT_EMAIL,
-  COURSE_OFFERS,
-  type OfferCategory,
-} from "@/lib/portfolio-data";
+import type { OfferCategory } from "@/lib/portfolio-data";
+import type { CourseRecord } from "@/lib/storage";
 
 type FilterValue = "all" | OfferCategory;
 
@@ -17,7 +15,7 @@ const TABS: { id: FilterValue; label: string }[] = [
   { id: "materials", label: "Materials" },
 ];
 
-export function CoursesFilterClient() {
+export function CoursesFilterClient({ courses }: { courses: CourseRecord[] }) {
   const [filter, setFilter] = useState<FilterValue>("all");
 
   return (
@@ -36,14 +34,12 @@ export function CoursesFilterClient() {
       </div>
 
       <div className="ogrid">
-        {COURSE_OFFERS.map((offer) => {
+        {courses.map((offer) => {
           const isHidden = filter !== "all" && offer.category !== filter;
-          const mailHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-            `Enquiry: ${offer.title}`
-          )}`;
+          const detailHref = `/courses/${offer.slug}`;
           return (
-            <article className="offer" key={offer.title} hidden={isHidden}>
-              <div className="ph">
+            <article className="offer" key={offer.id} hidden={isHidden}>
+              <Link href={detailHref} className="ph" aria-label={offer.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={offer.image}
@@ -56,21 +52,30 @@ export function CoursesFilterClient() {
                       : undefined
                   }
                 />
-              </div>
+              </Link>
               <div className="ob">
-                <span className="tag">{offer.tag}</span>
-                <h3>{offer.title}</h3>
+                <div className="course-top-meta">
+                  <span className="tag" style={{ marginBottom: 0 }}>
+                    {offer.tag}
+                  </span>
+                  {offer.price ? (
+                    <span className="price-pill">{offer.price}</span>
+                  ) : null}
+                </div>
+                <h3>
+                  <Link href={detailHref}>{offer.title}</Link>
+                </h3>
                 <p>{offer.summary}</p>
                 <ul>
-                  {offer.bullets.map((b) => (
-                    <li key={b}>{b}</li>
+                  {offer.bullets.slice(0, 3).map((b, idx) => (
+                    <li key={`${offer.id}-b-${idx}`}>{b}</li>
                   ))}
                 </ul>
                 <div className="of">
-                  <span>{offer.format}</span>
-                  <a className="btn sm" href={mailHref}>
-                    Enquire
-                  </a>
+                  <span>{offer.duration || offer.format}</span>
+                  <Link className="btn sm" href={detailHref}>
+                    View Details →
+                  </Link>
                 </div>
               </div>
             </article>
@@ -79,8 +84,8 @@ export function CoursesFilterClient() {
       </div>
 
       <p className="note">
-        Pricing and start dates are available on request. Tap Enquire on any
-        offer to get in touch.
+        Select any course or mentorship to inspect the full benefits,
+        curriculum, and optional pricing or direct enrolment details.
       </p>
     </>
   );

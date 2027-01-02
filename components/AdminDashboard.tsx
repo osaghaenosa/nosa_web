@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { AdminCoursesPanel } from "@/components/AdminCoursesPanel";
 import type {
   BlockType,
   BuilderBlock,
   ContactMessage,
+  CourseRecord,
   CustomPageRecord,
   DeviceType,
   SentEmailRecord,
@@ -13,7 +15,13 @@ import type {
 } from "@/lib/storage";
 import type { ResendRemoteEmail } from "@/lib/resend";
 
-type AdminTab = "overview" | "visitors" | "messages" | "emails" | "studio";
+type AdminTab =
+  | "overview"
+  | "courses"
+  | "visitors"
+  | "messages"
+  | "emails"
+  | "studio";
 
 const EXISTING_ROUTES = [
   { slug: "/", label: "Home (/)" },
@@ -161,6 +169,7 @@ export function AdminDashboard({
     "Nosa Osaghae <founder@nosaosaghae.com>"
   );
   const [pages, setPages] = useState<CustomPageRecord[]>([]);
+  const [courses, setCourses] = useState<CourseRecord[]>([]);
 
   // Visitors filters
   const [visitorQuery, setVisitorQuery] = useState("");
@@ -234,6 +243,7 @@ export function AdminDashboard({
           messages: ContactMessage[];
           emails: SentEmailRecord[];
           pages: CustomPageRecord[];
+          courses?: CourseRecord[];
           resendConfigured: boolean;
           founderEmail: string;
           defaultFrom: string;
@@ -244,6 +254,7 @@ export function AdminDashboard({
         setMessages(ov.messages || []);
         setLocalEmails(ov.emails || []);
         setPages(ov.pages || []);
+        if (Array.isArray(ov.courses)) setCourses(ov.courses);
         setResendConfigured(Boolean(ov.resendConfigured));
         setFounderEmail(ov.founderEmail || "founder@nosaosaghae.com");
         setDefaultFrom(ov.defaultFrom || "Nosa Osaghae <founder@nosaosaghae.com>");
@@ -639,11 +650,15 @@ export function AdminDashboard({
 
   return (
     <div className="adm-wrap">
-      <div className="adm-head">
+      <div className="adm-head adm-shell-bar">
         <div>
-          <p className="adm-kpi-label" style={{ marginBottom: "4px" }}>
-            Nosa Osaghae · Command Center
-            {storageInfo ? ` · ${storageInfo.label}` : ""}
+          <p className="adm-kpi-label" style={{ marginBottom: "6px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <span>Nosa Osaghae · Command Center</span>
+            {storageInfo ? (
+              <span className={`adm-pill ${storageInfo.persistent ? "green" : "red"}`}>
+                {storageInfo.label}
+              </span>
+            ) : null}
           </p>
           <h1>Admin Dashboard</h1>
         </div>
@@ -707,6 +722,7 @@ export function AdminDashboard({
         {(
           [
             ["overview", "Overview"],
+            ["courses", `Courses & Mentorships (${courses.length})`],
             ["visitors", `Visitors (${visitors.length})`],
             [
               "messages",
@@ -803,6 +819,29 @@ export function AdminDashboard({
               </div>
               <p style={{ margin: "6px 0 0", fontSize: "12px", color: "var(--mute)" }}>
                 {pages.length} total custom/edited pages
+              </p>
+            </div>
+            <div className="adm-card">
+              <div className="adm-kpi-label">Courses &amp; Mentorships</div>
+              <div className="adm-kpi-val">
+                {courses.filter((c) => c.published).length}
+              </div>
+              <p style={{ margin: "6px 0 0", fontSize: "12px", color: "var(--mute)" }}>
+                <button
+                  type="button"
+                  onClick={() => setTab("courses")}
+                  style={{
+                    background: "none",
+                    border: 0,
+                    padding: 0,
+                    color: "var(--fg)",
+                    font: "inherit",
+                    textDecoration: "underline",
+                    cursor: "pointer",
+                  }}
+                >
+                  Manage {courses.length} programmes →
+                </button>
               </p>
             </div>
           </div>
@@ -957,6 +996,11 @@ export function AdminDashboard({
             </div>
           </div>
         </div>
+      ) : null}
+
+      {/* COURSES & MENTORSHIPS TAB */}
+      {tab === "courses" ? (
+        <AdminCoursesPanel courses={courses} onCoursesChange={setCourses} />
       ) : null}
 
       {/* VISITORS TAB */}

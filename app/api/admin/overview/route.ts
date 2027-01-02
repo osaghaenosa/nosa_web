@@ -5,19 +5,25 @@ import {
   getDefaultFromAddress,
   isResendConfigured,
 } from "@/lib/resend";
-import { clearAllVisitors, getStorageInfo, readDb } from "@/lib/storage";
+import {
+  clearAllVisitors,
+  getCourses,
+  getStorageInfo,
+  readDb,
+} from "@/lib/storage";
 
 export async function GET() {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const db = await readDb();
+  const [db, courses] = await Promise.all([readDb(), getCourses()]);
   return NextResponse.json({
     visitors: db.visitors,
     messages: db.messages,
     emails: db.emails,
     pages: Object.values(db.pages),
+    courses,
     resendConfigured: isResendConfigured(),
     founderEmail: FOUNDER_EMAIL,
     defaultFrom: getDefaultFromAddress(),

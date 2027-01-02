@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { CoursesFilterClient } from "@/components/CoursesFilterClient";
 import { PageSlot } from "@/components/PageSlot";
-import { COURSE_OFFERS, SITE_URL } from "@/lib/portfolio-data";
+import { SITE_URL } from "@/lib/portfolio-data";
+import { getCourses } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -14,34 +15,37 @@ export const metadata: Metadata = {
   },
 };
 
-const COURSES_JSONLD = {
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  name: "Courses and Mentorship by Nosa Osaghae",
-  url: `${SITE_URL}/courses`,
-  itemListElement: COURSE_OFFERS.map((offer, i) => ({
-    "@type": "ListItem",
-    position: i + 1,
-    item: {
-      "@type": "Course",
-      name: offer.title,
-      description: offer.summary,
-      provider: {
-        "@type": "Person",
-        name: "Nosa Osaghae",
-        url: SITE_URL,
-      },
-    },
-  })),
-};
+export default async function CoursesPage() {
+  const courses = await getCourses({ publishedOnly: true });
 
-export default function CoursesPage() {
+  const coursesJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Courses and Mentorship by Nosa Osaghae",
+    url: `${SITE_URL}/courses`,
+    itemListElement: courses.map((offer, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: `${SITE_URL}/courses/${offer.slug}`,
+      item: {
+        "@type": "Course",
+        name: offer.title,
+        description: offer.summary,
+        provider: {
+          "@type": "Person",
+          name: "Nosa Osaghae",
+          url: SITE_URL,
+        },
+      },
+    })),
+  };
+
   return (
     <PageSlot slug="/courses">
       <div className="wrap page">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSES_JSONLD) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(coursesJsonLd) }}
         />
         <h2>
           Courses and Mentorship<sup>04</sup>
@@ -50,7 +54,7 @@ export default function CoursesPage() {
           Practical courses, mentorship, live classes and materials built from
           real experience in video editing, software, content and business.
         </p>
-        <CoursesFilterClient />
+        <CoursesFilterClient courses={courses} />
       </div>
     </PageSlot>
   );
