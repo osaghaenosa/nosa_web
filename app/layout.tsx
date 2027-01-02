@@ -28,6 +28,25 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icons/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icons/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icons/icon-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      {
+        url: "/icons/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  manifest: "/manifest.webmanifest",
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -36,12 +55,21 @@ export const metadata: Metadata = {
     title: "Nosa Osaghae — Video Editor, Developer and Builder",
     description:
       "Nosa Osaghae is a video editor, developer and entrepreneur. Read his story.",
+    images: [
+      {
+        url: "/icons/icon-512x512.png",
+        width: 512,
+        height: 512,
+        alt: "Nosa Osaghae portrait",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Nosa Osaghae — Video Editor, Developer and Builder",
     description:
       "Nosa Osaghae is a video editor, developer and entrepreneur. Read his story.",
+    images: ["/icons/icon-512x512.png"],
   },
   robots: {
     index: true,

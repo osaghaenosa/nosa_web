@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <rect x="10" y="14" width="80" height="72" rx="16" fill="#141418"/>
+  <!-- Top Clapper Bar -->
+  <path d="M10 30c0-8.8 7.2-16 16-16h48c8.8 0 16 7.2 16 16v6H10v-6Z" fill="#23232A"/>
+  <!-- Diagonal Slate Stripes -->
+  <path d="M22 14h11l-8 22H14l8-22Zm23 0h11l-8 22H37l8-22Zm23 0h11l-8 22H60l8-22Z" fill="#F59E0B"/>
+  <!-- Center Play / Cut Emblem -->
+  <path d="M41 47v26l22-13-22-13Z" fill="#FFFFFF"/>
+  <!-- Subtle Timeline Cut Bar -->
+  <rect x="20" y="77" width="60" height="3.5" rx="1.75" fill="#2F2F38"/>
+  <rect x="20" y="77" width="34" height="3.5" rx="1.75" fill="#E11D48"/>
+</svg>

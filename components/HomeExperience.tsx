@@ -509,19 +509,37 @@ export function HomeExperience() {
                   <small>{proj.role}</small>
                   <p>{proj.description}</p>
                   {proj.href ? (
-                    <Link
-                      href={proj.href}
-                      style={{
-                        display: "inline-block",
-                        marginTop: "12px",
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        textDecoration: "underline",
-                        textUnderlineOffset: "4px",
-                      }}
-                    >
-                      View portfolio →
-                    </Link>
+                    proj.href.startsWith("http") ? (
+                      <a
+                        href={proj.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: "inline-block",
+                          marginTop: "12px",
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          textDecoration: "underline",
+                          textUnderlineOffset: "4px",
+                        }}
+                      >
+                        Visit {proj.title} ↗
+                      </a>
+                    ) : (
+                      <Link
+                        href={proj.href}
+                        style={{
+                          display: "inline-block",
+                          marginTop: "12px",
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          textDecoration: "underline",
+                          textUnderlineOffset: "4px",
+                        }}
+                      >
+                        View portfolio →
+                      </Link>
+                    )
                   ) : null}
                 </article>
               ))}

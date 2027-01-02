@@ -127,7 +127,7 @@ export const PROJECTS: ProjectItem[] = [
       "Started on a phone in early 2026. Editing, sound design, and pacing that earned about $1,000 and paid off the debt.",
     image: "/images/story/bleed01-frame.jpg",
     imagePosition: "center 32%",
-    icon: "/images/projects/lightshop.png",
+    icon: "/images/projects/video-editing.svg",
     iconAlt: "Video editing icon",
     imageAlt: "Nosa Osaghae framing a visual story with his hands",
     href: "/video-editing",
@@ -139,9 +139,10 @@ export const PROJECTS: ProjectItem[] = [
       "An account that reached 500 followers, with thousands of likes and videos in the tens of thousands of views.",
     image: "/images/story/ch05-creator-mic.jpg",
     imagePosition: "center 20%",
-    icon: "/images/projects/kada.png",
+    icon: "/images/projects/tiktok.svg",
     iconAlt: "TikTok icon",
     imageAlt: "Nosa Osaghae filming content outdoors with a clip-on microphone",
+    href: "https://www.tiktok.com/@thetechweapon",
   },
   {
     title: "YouTube Channel",
@@ -150,9 +151,21 @@ export const PROJECTS: ProjectItem[] = [
       "A channel that crossed 1,000 subscribers, with one video passing 120,000 views.",
     image: "/images/story/late-grind.jpg",
     imagePosition: "center 68%",
-    icon: "/images/projects/lightshop.png",
+    icon: "/images/projects/youtube.svg",
     iconAlt: "YouTube channel icon",
     imageAlt: "Nosa Osaghae behind the scenes creating YouTube content",
+  },
+  {
+    title: "LinkedIn",
+    role: "Network · Content & Outreach",
+    description:
+      "Connecting with international founders and clients, sharing edits, software builds, and lessons from building in public.",
+    image: "/images/story/epilogue-vision.jpg",
+    imagePosition: "center 18%",
+    icon: "/images/projects/linkedin.svg",
+    iconAlt: "LinkedIn icon",
+    imageAlt: "Nosa Osaghae professional portrait for LinkedIn",
+    href: "https://www.linkedin.com/in/nosa-osaghae-7a4472405",
   },
 ];
 

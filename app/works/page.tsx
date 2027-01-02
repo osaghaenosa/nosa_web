@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Works",
   description:
-    "Selected projects and builds by Nosa Osaghae, including Zacnos Technology, Zacnos Inventory, Sharp Aza, Video Editing, TikTok, and YouTube.",
+    "Selected projects and builds by Nosa Osaghae, including Zacnos Technology, Zacnos Inventory, Sharp Aza, Video Editing, TikTok, YouTube, and LinkedIn.",
   alternates: {
     canonical: "/works",
   },
@@ -32,6 +32,7 @@ export default function WorksPage() {
         </div>
         <div className="grid">
           {PROJECTS.map((proj) => {
+            const isExternal = proj.href?.startsWith("http") ?? false;
             const inner = (
               <>
                 <div className="ph">
@@ -58,13 +59,29 @@ export default function WorksPage() {
                     <h3>{proj.title}</h3>
                     <p>{proj.role}</p>
                   </div>
-                  {proj.href ? <span>View →</span> : null}
+                  {proj.href ? (
+                    <span>{isExternal ? "Open ↗" : "View →"}</span>
+                  ) : null}
                 </div>
               </>
             );
             return (
               <article className="card" key={proj.title}>
-                {proj.href ? <Link href={proj.href}>{inner}</Link> : inner}
+                {proj.href ? (
+                  isExternal ? (
+                    <a
+                      href={proj.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    <Link href={proj.href}>{inner}</Link>
+                  )
+                ) : (
+                  inner
+                )}
               </article>
             );
           })}
